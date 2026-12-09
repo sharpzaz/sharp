@@ -6,9 +6,9 @@
 <meta name="theme-color" content="#0b3d2e">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="Sharp">
+<meta name="apple-mobile-web-app-title" content="EasyPaid">
 <meta name="description" content="Quotes and invoices on WhatsApp for South African tradespeople.">
-<title>Sharp Quotes and Invoices</title>
+<title>EasyPaid Quotes and Invoices</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,100..900&display=swap" rel="stylesheet">
 <style>
@@ -59,7 +59,7 @@ label{display:block;font-size:14px;font-weight:600;color:var(--mute);margin:14px
 .hb{background:rgba(255,255,255,.12);color:#fff;border-color:rgba(255,255,255,.35);min-height:40px;padding:6px 12px}
 .top small{font-weight:600;font-size:14px;text-align:right;color:#cfe9df;overflow-wrap:anywhere}
 </style>
-<header class="top"><div class="wrap"><span class="lft"><button class="hb" data-act="back" id="backBtn" hidden data-i="back">← Back</button><span class="logo">Sharp<i>!</i></span></span><small id="bizTop"></small></div></header>
+<header class="top"><div class="wrap"><span class="lft"><button class="hb" data-act="back" id="backBtn" hidden data-i="back">← Back</button><span class="logo">Easy<i>Paid</i></span></span><small id="bizTop"></small></div></header>
 
 <!-- SETUP -->
 <style>
@@ -419,10 +419,10 @@ body.setup .tabs{display:none}
 <script>
 window.SHARP_T={
 en:{
-pdf_btn:'Share as PDF',pdf_rep:'Share report as PDF',pdf_making:'Making the PDF…',pdf_fail:'Couldn’t make the PDF. Check your internet connection and try again.',pdf_saved:'PDF saved to your Downloads',pdf_here:'PDFs work in the version on your phone (your website link), not inside Claude.',made_with:'Made with Sharp',status_h:'Status',client_h:'Client',inv_h:'Invoice',
+pdf_btn:'Share as PDF',pdf_rep:'Share report as PDF',pdf_making:'Making the PDF…',pdf_fail:'Couldn’t make the PDF. Check your internet connection and try again.',pdf_saved:'PDF saved to your Downloads',pdf_here:'PDFs work in the version on your phone (your website link), not inside Claude.',made_with:'Made with EasyPaid',status_h:'Status',client_h:'Client',inv_h:'Invoice',
 rep_btn_h:'Weekly and monthly report',rep_btn_s:'Jobs done, money in, and who still owes you',rep_h:'Report',p_week:'This week',p_lweek:'Last week',p_month:'This month',p_lmonth:'Last month',p_year:'This year',r_range:'{a} to {b}',r_invoiced:'Invoiced',r_received:'Money received',r_jobs:'Jobs invoiced',r_quotes:'Quotes sent',r_accepted:'{n} accepted',r_owed_h:'Who still owes you',r_owed_note:'All unpaid invoices, most overdue first.',r_total_owed:'Total still owed: {a}',r_overdue:'Overdue: {a}',r_paid_h:'Payments received in this period',r_none_paid:'No payments in this period.',r_none_owed:'Nobody owes you anything. Lekker!',r_share:'Send report on WhatsApp',r_copy:'Copy report',r_copied:'Report copied',r_title:'{biz} report: {p}',
 pn_lbl:'Private notes (only you see this)',pn_ph:'e.g. Bring 15mm fittings. Gate code 1234. Materials cost me R1 200.',pn_h:'Private notes',
-fb_h:'Testing Sharp? Tell us what you think.',fb_btn:'Send feedback on WhatsApp',fb_msg:'Hi! My feedback on the Sharp app:\n',
+fb_h:'Testing EasyPaid? Tell us what you think.',fb_btn:'Send feedback on WhatsApp',fb_msg:'Hi! My feedback on the EasyPaid app:\n',
 tagline:'Quotes and invoices',back:'← Back',nav_home:'Home',nav_docs:'Documents',nav_new:'New',nav_biz:'Business',
 welcome_h:'Get paid faster.',welcome_1:'Quotes and invoices in a minute',welcome_2:'Send them on WhatsApp',welcome_3:'See who still owes you',
 setup_btn:'Set up my business',try_sample:'Look around with sample jobs first',step1:'Step 1 of 3',step2:'Step 2 of 3',step3:'Step 3 of 3',
@@ -453,7 +453,7 @@ trade:'Your trade',choose_trade:'Choose your trade',not_listed_opt:'My trade isn
 own_h:'Your own job items',own_note:'Add the jobs you do most, with your usual price. They show as quick-add buttons on every quote and invoice.',job_ph:'Job, e.g. Borehole pump repair',price_ph:'Price (R)',add:'Add',no_own:'No items of your own yet.',err_job:'Type the job name first.',removed:'Removed: {x}',
 bank_h:'Banking details for payment',usual_dep:'Usual deposit you ask for',terms:'Payment terms (printed on every document)',
 backup_h:'Backup',backup_note:'For now your jobs are saved only on this phone. Copy a backup code and paste it into WhatsApp “Message yourself” to keep it safe. You can restore it on any phone.',copy_backup:'Copy backup code',restore_h:'Restore from a backup code',restore_ph:'Paste your backup code here',restore:'Restore',start_over:'Start over',clear_all:'Clear all jobs and start fresh',
-clear_confirm:'Tap again: this deletes every job',cleared:'All clear. Add your details to start.',backup_copied:'Backup code copied. Paste it into WhatsApp “Message yourself”.',hold_code:'Press and hold the code to copy it',bad_backup:'That doesn’t look like a Sharp backup code. Copy the whole code and try again.',restore_confirm:'Tap again to replace this phone’s data ({n} jobs)',restored:'Restored {n} jobs',
+clear_confirm:'Tap again: this deletes every job',cleared:'All clear. Add your details to start.',backup_copied:'Backup code copied. Paste it into WhatsApp “Message yourself”.',hold_code:'Press and hold the code to copy it',bad_backup:'That doesn’t look like a EasyPaid backup code. Copy the whole code and try again.',restore_confirm:'Tap again to replace this phone’s data ({n} jobs)',restored:'Restored {n} jobs',
 m_intro_q:'Hi {name}, here is your quote from {biz}.',m_intro_i:'Hi {name}, here is your invoice from {biz}.',m_date:'Date',m_sub:'Subtotal',m_vat:'VAT 15%',m_total:'Total',
 m_valid:'This quote is valid until {d}.',m_dep_q:' A {p}% deposit of *{a}* is needed to book the job.',m_accept:' Reply *YES* to accept and we’ll book you in.',
 m_paid_so_far:'Paid so far: {a}',m_bal_due:'*Balance due: {a}*',m_pay_bal_by:'Please pay the balance by {d}.',m_dep_now:'*Deposit due now: {a}* ({p}%)',m_bal_by:'Balance of {a} due by {d}.',m_pay_by:'Please pay by {d}.',
@@ -462,10 +462,10 @@ m_rem:'Hi {name}, a friendly reminder from {biz} about invoice {n} for *{a}*. {w
 m_rem_dep:'Hi {name}, a friendly reminder from {biz}: the deposit of *{a}* for invoice {n} is needed before we can start the job.',m_already:'If you’ve already paid, thank you, and please send the POP.',m_follow:'Hi {name}, just checking if you had a chance to look at quote {n} for {a}? Happy to answer any questions.'
 },
 zu:{
-pdf_btn:'Thumela njenge-PDF',pdf_rep:'Thumela umbiko njenge-PDF',pdf_making:'Kwenziwa i-PDF…',pdf_fail:'Akukwazekanga ukwenza i-PDF. Hlola i-inthanethi bese uzama futhi.',pdf_saved:'I-PDF ilondolozwe ku-Downloads',pdf_here:'Ama-PDF asebenza enguqulweni esefonini yakho (ilinki yewebhusayithi), hhayi ngaphakathi kwe-Claude.',made_with:'Kwenziwe nge-Sharp',status_h:'Isimo',client_h:'Ikhasimende',inv_h:'I-invoice',
+pdf_btn:'Thumela njenge-PDF',pdf_rep:'Thumela umbiko njenge-PDF',pdf_making:'Kwenziwa i-PDF…',pdf_fail:'Akukwazekanga ukwenza i-PDF. Hlola i-inthanethi bese uzama futhi.',pdf_saved:'I-PDF ilondolozwe ku-Downloads',pdf_here:'Ama-PDF asebenza enguqulweni esefonini yakho (ilinki yewebhusayithi), hhayi ngaphakathi kwe-Claude.',made_with:'Kwenziwe nge-EasyPaid',status_h:'Isimo',client_h:'Ikhasimende',inv_h:'I-invoice',
 rep_btn_h:'Umbiko wamasonto namaviki',rep_btn_s:'Imisebenzi eyenziwe, imali engenile, nabasakukweleta',rep_h:'Umbiko',p_week:'Leli sonto',p_lweek:'Isonto eledlule',p_month:'Le nyanga',p_lmonth:'Inyanga edlule',p_year:'Lo nyaka',r_range:'{a} kuya ku-{b}',r_invoiced:'Okufakwe kuma-invoice',r_received:'Imali etholiwe',r_jobs:'Imisebenzi enama-invoice',r_quotes:'Ama-quote athunyelwe',r_accepted:'angu-{n} amukelwe',r_owed_h:'Abasakukweleta',r_owed_note:'Wonke ama-invoice angakakhokhelwa, kuqala lawo asedlule kakhulu isikhathi.',r_total_owed:'Isamba esisakweletwa: {a}',r_overdue:'Sekwedlule isikhathi: {a}',r_paid_h:'Izinkokhelo ezitholwe kulesi sikhathi',r_none_paid:'Azikho izinkokhelo kulesi sikhathi.',r_none_owed:'Akekho okukweletayo. Kuhle!',r_share:'Thumela umbiko nge-WhatsApp',r_copy:'Kopisha umbiko',r_copied:'Umbiko ukopishiwe',r_title:'Umbiko we-{biz}: {p}',
 pn_lbl:'Amanothi akho ayimfihlo (nguwe kuphela owabonayo)',pn_ph:'isib. Letha ama-fittings angu-15mm. Ikhodi yesango 1234.',pn_h:'Amanothi ayimfihlo',
-fb_h:'Uhlola i-Sharp? Sitshele ukuthi ucabangani.',fb_btn:'Thumela umbono nge-WhatsApp',fb_msg:'Sawubona! Umbono wami nge-app ye-Sharp:\n',
+fb_h:'Uhlola i-EasyPaid? Sitshele ukuthi ucabangani.',fb_btn:'Thumela umbono nge-WhatsApp',fb_msg:'Sawubona! Umbono wami nge-app ye-EasyPaid:\n',
 tagline:'Ama-quote nama-invoice',back:'← Emuva',nav_home:'Ekhaya',nav_docs:'Amaphepha',nav_new:'Okusha',nav_biz:'Ibhizinisi',
 welcome_h:'Holelwa ngokushesha.',welcome_1:'Ama-quote nama-invoice ngomzuzu owodwa',welcome_2:'Wathumele nge-WhatsApp',welcome_3:'Bona ukuthi ubani osakukweleta',
 setup_btn:'Misa ibhizinisi lami',try_sample:'Qala ubuke imisebenzi eyisibonelo',step1:'Isinyathelo 1 kwezi-3',step2:'Isinyathelo 2 kwezi-3',step3:'Isinyathelo 3 kwezi-3',
@@ -496,7 +496,7 @@ trade:'Umsebenzi wakho',choose_trade:'Khetha umsebenzi wakho',not_listed_opt:'Um
 own_h:'Izinto zakho zomsebenzi',own_note:'Engeza imisebenzi oyenza kakhulu, nentengo yakho ejwayelekile. Ivela njengezinkinobho zokwengeza ngokushesha.',job_ph:'Umsebenzi, isib. Ukulungisa iphampu ye-borehole',price_ph:'Intengo (R)',add:'Engeza',no_own:'Awukabi nazo izinto zakho.',err_job:'Bhala igama lomsebenzi kuqala.',removed:'Kususiwe: {x}',
 bank_h:'Imininingwane yasebhange yokukhokha',usual_dep:'Idiphozithi ovame ukuyicela',terms:'Imigomo yokukhokha (iphrintwa kuwo wonke amaphepha)',
 backup_h:'I-backup',backup_note:'Okwamanje imisebenzi yakho ilondolozwe kule foni kuphela. Kopisha ikhodi ye-backup bese uyinamathisela ku-WhatsApp “Message yourself” ukuze iphephe. Ungayibuyisela kunoma iyiphi ifoni.',copy_backup:'Kopisha ikhodi ye-backup',restore_h:'Buyisela ngekhodi ye-backup',restore_ph:'Namathisela ikhodi yakho ye-backup lapha',restore:'Buyisela',start_over:'Qala phansi',clear_all:'Sula yonke imisebenzi uqale kabusha',
-clear_confirm:'Thepha futhi: lokhu kusula yonke imisebenzi',cleared:'Kusuliwe. Faka imininingwane yakho ukuqala.',backup_copied:'Ikhodi ye-backup ikopishiwe. Yinamathisele ku-WhatsApp “Message yourself”.',hold_code:'Cindezela ubambe ikhodi ukuze uyikopishe',bad_backup:'Lokhu akubukeki njengekhodi ye-backup ye-Sharp. Kopisha yonke ikhodi uzame futhi.',restore_confirm:'Thepha futhi ukushintsha idatha yale foni (imisebenzi engu-{n})',restored:'Kubuyiselwe imisebenzi engu-{n}',
+clear_confirm:'Thepha futhi: lokhu kusula yonke imisebenzi',cleared:'Kusuliwe. Faka imininingwane yakho ukuqala.',backup_copied:'Ikhodi ye-backup ikopishiwe. Yinamathisele ku-WhatsApp “Message yourself”.',hold_code:'Cindezela ubambe ikhodi ukuze uyikopishe',bad_backup:'Lokhu akubukeki njengekhodi ye-backup ye-EasyPaid. Kopisha yonke ikhodi uzame futhi.',restore_confirm:'Thepha futhi ukushintsha idatha yale foni (imisebenzi engu-{n})',restored:'Kubuyiselwe imisebenzi engu-{n}',
 m_intro_q:'Sawubona {name}, nansi i-quote yakho evela ku-{biz}.',m_intro_i:'Sawubona {name}, nansi i-invoice yakho evela ku-{biz}.',m_date:'Usuku',m_sub:'Isamba esincane',m_vat:'I-VAT 15%',m_total:'Isamba',
 m_valid:'Le quote isebenza kuze kube ngu-{d}.',m_dep_q:' Kudingeka idiphozithi engu-{p}% ka-*{a}* ukuze sibhukhe umsebenzi.',m_accept:' Phendula ngo-*YEBO* ukuvuma, sizokubhukha.',
 m_paid_so_far:'Okukhokhiwe kuze kube manje: {a}',m_bal_due:'*Okusele okufanele kukhokhwe: {a}*',m_pay_bal_by:'Sicela ukhokhe okusele ngo-{d}.',m_dep_now:'*Idiphozithi efanele manje: {a}* ({p}%)',m_bal_by:'Okusele okungu-{a} kufanele ngo-{d}.',m_pay_by:'Sicela ukhokhe ngo-{d}.',
@@ -505,10 +505,10 @@ m_rem:'Sawubona {name}, isikhumbuzo esinobungane esivela ku-{biz} mayelana ne-in
 m_rem_dep:'Sawubona {name}, isikhumbuzo esinobungane esivela ku-{biz}: idiphozithi ka-*{a}* ye-invoice {n} iyadingeka ngaphambi kokuthi siqale umsebenzi.',m_already:'Uma usukhokhile, siyabonga, futhi sicela uthumele i-POP.',m_follow:'Sawubona {name}, bengicela ukubuza ukuthi ube nethuba yini lokubheka i-quote {n} ka-{a}? Ngizojabula ukuphendula noma yimiphi imibuzo.'
 },
 af:{
-pdf_btn:'Deel as PDF',pdf_rep:'Deel verslag as PDF',pdf_making:'Maak die PDF…',pdf_fail:'Kon nie die PDF maak nie. Kontroleer jou internet en probeer weer.',pdf_saved:'PDF in jou Downloads gestoor',pdf_here:'PDF’s werk in die weergawe op jou foon (jou webwerf-skakel), nie binne Claude nie.',made_with:'Gemaak met Sharp',status_h:'Status',client_h:'Kliënt',inv_h:'Faktuur',
+pdf_btn:'Deel as PDF',pdf_rep:'Deel verslag as PDF',pdf_making:'Maak die PDF…',pdf_fail:'Kon nie die PDF maak nie. Kontroleer jou internet en probeer weer.',pdf_saved:'PDF in jou Downloads gestoor',pdf_here:'PDF’s werk in die weergawe op jou foon (jou webwerf-skakel), nie binne Claude nie.',made_with:'Gemaak met EasyPaid',status_h:'Status',client_h:'Kliënt',inv_h:'Faktuur',
 rep_btn_h:'Weeklikse en maandelikse verslag',rep_btn_s:'Werk gedoen, geld ontvang, en wie jou nog skuld',rep_h:'Verslag',p_week:'Hierdie week',p_lweek:'Verlede week',p_month:'Hierdie maand',p_lmonth:'Verlede maand',p_year:'Hierdie jaar',r_range:'{a} tot {b}',r_invoiced:'Gefaktureer',r_received:'Geld ontvang',r_jobs:'Werke gefaktureer',r_quotes:'Kwotasies gestuur',r_accepted:'{n} aanvaar',r_owed_h:'Wie jou nog skuld',r_owed_note:'Alle onbetaalde fakture, die mees agterstallige eerste.',r_total_owed:'Totaal nog verskuldig: {a}',r_overdue:'Agterstallig: {a}',r_paid_h:'Betalings ontvang in hierdie tydperk',r_none_paid:'Geen betalings in hierdie tydperk nie.',r_none_owed:'Niemand skuld jou iets nie. Lekker!',r_share:'Stuur verslag op WhatsApp',r_copy:'Kopieer verslag',r_copied:'Verslag gekopieer',r_title:'{biz}-verslag: {p}',
 pn_lbl:'Privaat notas (net jy sien dit)',pn_ph:'bv. Bring 15mm-koppelstukke. Hekkode 1234. Materiaal het my R1 200 gekos.',pn_h:'Privaat notas',
-fb_h:'Toets jy Sharp? Sê vir ons wat jy dink.',fb_btn:'Stuur terugvoer op WhatsApp',fb_msg:'Hallo! My terugvoer oor die Sharp-app:\n',
+fb_h:'Toets jy EasyPaid? Sê vir ons wat jy dink.',fb_btn:'Stuur terugvoer op WhatsApp',fb_msg:'Hallo! My terugvoer oor die EasyPaid-app:\n',
 tagline:'Kwotasies en fakture',back:'← Terug',nav_home:'Tuis',nav_docs:'Dokumente',nav_new:'Nuut',nav_biz:'Besigheid',
 welcome_h:'Kry vinniger betaal.',welcome_1:'Kwotasies en fakture in ’n minuut',welcome_2:'Stuur dit op WhatsApp',welcome_3:'Sien wie jou nog skuld',
 setup_btn:'Stel my besigheid op',try_sample:'Kyk eers rond met voorbeeldwerk',step1:'Stap 1 van 3',step2:'Stap 2 van 3',step3:'Stap 3 van 3',
@@ -539,7 +539,7 @@ trade:'Jou ambag',choose_trade:'Kies jou ambag',not_listed_opt:'My ambag is nie 
 own_h:'Jou eie werkitems',own_note:'Voeg die werk by wat jy die meeste doen, met jou gewone prys. Dit verskyn as vinnige knoppies op elke kwotasie en faktuur.',job_ph:'Werk, bv. Boorgatpomp-herstel',price_ph:'Prys (R)',add:'Voeg by',no_own:'Nog geen eie items nie.',err_job:'Tik eers die werk se naam in.',removed:'Verwyder: {x}',
 bank_h:'Bankbesonderhede vir betaling',usual_dep:'Gewone deposito wat jy vra',terms:'Betalingsvoorwaardes (op elke dokument gedruk)',
 backup_h:'Rugsteun',backup_note:'Vir nou word jou werk net op hierdie foon gestoor. Kopieer ’n rugsteunkode en plak dit in WhatsApp “Message yourself” om dit veilig te hou. Jy kan dit op enige foon herstel.',copy_backup:'Kopieer rugsteunkode',restore_h:'Herstel van ’n rugsteunkode',restore_ph:'Plak jou rugsteunkode hier',restore:'Herstel',start_over:'Begin oor',clear_all:'Vee alle werk uit en begin van voor af',
-clear_confirm:'Tik weer: dit vee alle werk uit',cleared:'Alles skoon. Voeg jou besonderhede by om te begin.',backup_copied:'Rugsteunkode gekopieer. Plak dit in WhatsApp “Message yourself”.',hold_code:'Druk en hou die kode om dit te kopieer',bad_backup:'Dit lyk nie soos ’n Sharp-rugsteunkode nie. Kopieer die hele kode en probeer weer.',restore_confirm:'Tik weer om hierdie foon se data te vervang ({n} werke)',restored:'{n} werke herstel',
+clear_confirm:'Tik weer: dit vee alle werk uit',cleared:'Alles skoon. Voeg jou besonderhede by om te begin.',backup_copied:'Rugsteunkode gekopieer. Plak dit in WhatsApp “Message yourself”.',hold_code:'Druk en hou die kode om dit te kopieer',bad_backup:'Dit lyk nie soos ’n EasyPaid-rugsteunkode nie. Kopieer die hele kode en probeer weer.',restore_confirm:'Tik weer om hierdie foon se data te vervang ({n} werke)',restored:'{n} werke herstel',
 m_intro_q:'Hallo {name}, hier is jou kwotasie van {biz}.',m_intro_i:'Hallo {name}, hier is jou faktuur van {biz}.',m_date:'Datum',m_sub:'Subtotaal',m_vat:'BTW 15%',m_total:'Totaal',
 m_valid:'Hierdie kwotasie is geldig tot {d}.',m_dep_q:' ’n Deposito van {p}% (*{a}*) is nodig om die werk te bespreek.',m_accept:' Antwoord *JA* om te aanvaar, dan bespreek ons jou.',
 m_paid_so_far:'Reeds betaal: {a}',m_bal_due:'*Saldo verskuldig: {a}*',m_pay_bal_by:'Betaal asseblief die saldo teen {d}.',m_dep_now:'*Deposito nou betaalbaar: {a}* ({p}%)',m_bal_by:'Saldo van {a} betaalbaar teen {d}.',m_pay_by:'Betaal asseblief teen {d}.',
@@ -548,10 +548,10 @@ m_rem:'Hallo {name}, ’n vriendelike herinnering van {biz} oor faktuur {n} vir 
 m_rem_dep:'Hallo {name}, ’n vriendelike herinnering van {biz}: die deposito van *{a}* vir faktuur {n} is nodig voordat ons met die werk kan begin.',m_already:'As jy reeds betaal het, dankie, en stuur asseblief die POP.',m_follow:'Hallo {name}, ek wou net hoor of jy kans gehad het om na kwotasie {n} vir {a} te kyk? Ek beantwoord graag enige vrae.'
 },
 xh:{
-pdf_btn:'Thumela njenge-PDF',pdf_rep:'Thumela ingxelo njenge-PDF',pdf_making:'Kwenziwa i-PDF…',pdf_fail:'Ayikwazanga ukwenza i-PDF. Jonga i-intanethi uze uzame kwakhona.',pdf_saved:'I-PDF igcinwe kwi-Downloads',pdf_here:'Ii-PDF zisebenza kwinguqulelo esefowunini yakho (ilinki yewebhusayithi), hayi ngaphakathi kwe-Claude.',made_with:'Yenziwe nge-Sharp',status_h:'Imeko',client_h:'Umthengi',inv_h:'I-invoice',
+pdf_btn:'Thumela njenge-PDF',pdf_rep:'Thumela ingxelo njenge-PDF',pdf_making:'Kwenziwa i-PDF…',pdf_fail:'Ayikwazanga ukwenza i-PDF. Jonga i-intanethi uze uzame kwakhona.',pdf_saved:'I-PDF igcinwe kwi-Downloads',pdf_here:'Ii-PDF zisebenza kwinguqulelo esefowunini yakho (ilinki yewebhusayithi), hayi ngaphakathi kwe-Claude.',made_with:'Yenziwe nge-EasyPaid',status_h:'Imeko',client_h:'Umthengi',inv_h:'I-invoice',
 rep_btn_h:'Ingxelo yeveki neyenyanga',rep_btn_s:'Imisebenzi eyenziweyo, imali engenileyo, nabasakutyalayo',rep_h:'Ingxelo',p_week:'Le veki',p_lweek:'Iveki ephelileyo',p_month:'Le nyanga',p_lmonth:'Inyanga ephelileyo',p_year:'Lo nyaka',r_range:'{a} ukuya ku-{b}',r_invoiced:'Okufakwe kwii-invoice',r_received:'Imali efunyenweyo',r_jobs:'Imisebenzi eneii-invoice',r_quotes:'Ii-quote ezithunyelweyo',r_accepted:'ezi-{n} zamkelwe',r_owed_h:'Abasakutyalayo',r_owed_note:'Zonke ii-invoice ezingahlawulwanga, kuqala ezo zidlulileyo kakhulu.',r_total_owed:'Isixa esisatyalwayo: {a}',r_overdue:'Esiphelelwe lixesha: {a}',r_paid_h:'Iintlawulo ezifunyenweyo kweli xesha',r_none_paid:'Akukho ntlawulo kweli xesha.',r_none_owed:'Akukho mntu ukutyalayo. Kumnandi!',r_share:'Thumela ingxelo nge-WhatsApp',r_copy:'Kopa ingxelo',r_copied:'Ingxelo ikhutshelwe',r_title:'Ingxelo ye-{biz}: {p}',
 pn_lbl:'Amanqaku akho afihlakeleyo (nguwe kuphela owabonayo)',pn_ph:'umz. Zisa ii-fittings ze-15mm. Ikhowudi yesango 1234.',pn_h:'Amanqaku afihlakeleyo',
-fb_h:'Uvavanya i-Sharp? Sixelele ukuba ucinga ntoni.',fb_btn:'Thumela uluvo nge-WhatsApp',fb_msg:'Molo! Uluvo lwam nge-app ye-Sharp:\n',
+fb_h:'Uvavanya i-EasyPaid? Sixelele ukuba ucinga ntoni.',fb_btn:'Thumela uluvo nge-WhatsApp',fb_msg:'Molo! Uluvo lwam nge-app ye-EasyPaid:\n',
 tagline:'Ii-quote nee-invoice',back:'← Buyela umva',nav_home:'Ekhaya',nav_docs:'Amaxwebhu',nav_new:'Entsha',nav_biz:'Ishishini',
 welcome_h:'Hlawulwa ngokukhawuleza.',welcome_1:'Ii-quote nee-invoice ngomzuzu omnye',welcome_2:'Zithumele nge-WhatsApp',welcome_3:'Bona ukuba ngubani osakutyalayo',
 setup_btn:'Seta ishishini lam',try_sample:'Qala ujonge imisebenzi yemizekelo',step1:'Inyathelo 1 kwa-3',step2:'Inyathelo 2 kwa-3',step3:'Inyathelo 3 kwa-3',
@@ -582,7 +582,7 @@ trade:'Umsebenzi wakho',choose_trade:'Khetha umsebenzi wakho',not_listed_opt:'Um
 own_h:'Izinto zakho zomsebenzi',own_note:'Yongeza imisebenzi oyenza kakhulu, nexabiso lakho eliqhelekileyo. Ivela njengamaqhosha okongeza ngokukhawuleza.',job_ph:'Umsebenzi, umz. Ukulungisa impompo ye-borehole',price_ph:'Ixabiso (R)',add:'Yongeza',no_own:'Akukabikho zinto zakho.',err_job:'Bhala igama lomsebenzi kuqala.',removed:'Kususiwe: {x}',
 bank_h:'Iinkcukacha zebhanki zokuhlawula',usual_dep:'Idiphozithi oqhele ukuyicela',terms:'Imiqathango yokuhlawula (ishicilelwa kuwo onke amaxwebhu)',
 backup_h:'I-backup',backup_note:'Okwangoku imisebenzi yakho igcinwe kule fowuni kuphela. Kopa ikhowudi ye-backup uze uyincamathisele kwi-WhatsApp “Message yourself” ukuze ikhuseleke. Ungayibuyisela kuyo nayiphi na ifowuni.',copy_backup:'Kopa ikhowudi ye-backup',restore_h:'Buyisela ngekhowudi ye-backup',restore_ph:'Ncamathisela ikhowudi yakho ye-backup apha',restore:'Buyisela',start_over:'Qala kwakhona',clear_all:'Cima yonke imisebenzi uqale ngokutsha',
-clear_confirm:'Cofa kwakhona: oku kucima yonke imisebenzi',cleared:'Kucocekile. Faka iinkcukacha zakho ukuqala.',backup_copied:'Ikhowudi ye-backup ikhutshelwe. Yincamathisele kwi-WhatsApp “Message yourself”.',hold_code:'Cinezela ubambe ikhowudi ukuze uyikope',bad_backup:'Oku akubonakali njengekhowudi ye-backup ye-Sharp. Kopa yonke ikhowudi uzame kwakhona.',restore_confirm:'Cofa kwakhona ukutshintsha idatha yale fowuni (imisebenzi ezi-{n})',restored:'Kubuyiselwe imisebenzi ezi-{n}',
+clear_confirm:'Cofa kwakhona: oku kucima yonke imisebenzi',cleared:'Kucocekile. Faka iinkcukacha zakho ukuqala.',backup_copied:'Ikhowudi ye-backup ikhutshelwe. Yincamathisele kwi-WhatsApp “Message yourself”.',hold_code:'Cinezela ubambe ikhowudi ukuze uyikope',bad_backup:'Oku akubonakali njengekhowudi ye-backup ye-EasyPaid. Kopa yonke ikhowudi uzame kwakhona.',restore_confirm:'Cofa kwakhona ukutshintsha idatha yale fowuni (imisebenzi ezi-{n})',restored:'Kubuyiselwe imisebenzi ezi-{n}',
 m_intro_q:'Molo {name}, nantsi i-quote yakho evela ku-{biz}.',m_intro_i:'Molo {name}, nantsi i-invoice yakho evela ku-{biz}.',m_date:'Umhla',m_sub:'Isixa esincinci',m_vat:'I-VAT 15%',m_total:'Isixa',
 m_valid:'Le quote isebenza de kube ngu-{d}.',m_dep_q:' Kufuneka idiphozithi ye-{p}% (*{a}*) ukuze sibhukishe umsebenzi.',m_accept:' Phendula ngo-*EWE* ukwamkela, siya kukubhukisha.',
 m_paid_so_far:'Okuhlawulweyo ukuza kuthi ga ngoku: {a}',m_bal_due:'*Intsalela efunekayo: {a}*',m_pay_bal_by:'Nceda uhlawule intsalela ngo-{d}.',m_dep_now:'*Idiphozithi efunekayo ngoku: {a}* ({p}%)',m_bal_by:'Intsalela ka-{a} ifuneka ngo-{d}.',m_pay_by:'Nceda uhlawule ngo-{d}.',
@@ -591,10 +591,10 @@ m_rem:'Molo {name}, isikhumbuzo esinobubele esivela ku-{biz} malunga ne-invoice 
 m_rem_dep:'Molo {name}, isikhumbuzo esinobubele esivela ku-{biz}: idiphozithi ka-*{a}* ye-invoice {n} iyafuneka phambi kokuba siqale umsebenzi.',m_already:'Ukuba sele uhlawulile, enkosi, kwaye nceda uthumele i-POP.',m_follow:'Molo {name}, bendifuna ukubuza ukuba ufumene ithuba lokujonga i-quote {n} ka-{a}? Ndiya kuvuya ukuphendula nayiphi na imibuzo.'
 },
 st:{
-pdf_btn:'Romela e le PDF',pdf_rep:'Romela tlaleho e le PDF',pdf_making:'PDF e a etswa…',pdf_fail:'Ha e a kgona ho etsa PDF. Hlahloba inthanete o leke hape.',pdf_saved:'PDF e bolokilwe ho Downloads',pdf_here:'Di-PDF di sebetsa mofuteng o mohaleng wa hao (link ya websaete), eseng ka hare ho Claude.',made_with:'E entswe ka Sharp',status_h:'Boemo',client_h:'Moreki',inv_h:'Invoice',
+pdf_btn:'Romela e le PDF',pdf_rep:'Romela tlaleho e le PDF',pdf_making:'PDF e a etswa…',pdf_fail:'Ha e a kgona ho etsa PDF. Hlahloba inthanete o leke hape.',pdf_saved:'PDF e bolokilwe ho Downloads',pdf_here:'Di-PDF di sebetsa mofuteng o mohaleng wa hao (link ya websaete), eseng ka hare ho Claude.',made_with:'E entswe ka EasyPaid',status_h:'Boemo',client_h:'Moreki',inv_h:'Invoice',
 rep_btn_h:'Tlaleho ya beke le ya kgwedi',rep_btn_s:'Mesebetsi e entsweng, tjhelete e keneng, le ba sa o kolotang',rep_h:'Tlaleho',p_week:'Beke ena',p_lweek:'Beke e fetileng',p_month:'Kgwedi ena',p_lmonth:'Kgwedi e fetileng',p_year:'Selemo sena',r_range:'{a} ho isa ho {b}',r_invoiced:'Tse ngotsweng di-invoice',r_received:'Tjhelete e amohetsweng',r_jobs:'Mesebetsi e nang le di-invoice',r_quotes:'Di-quote tse rometsweng',r_accepted:'tse {n} di amohetswe',r_owed_h:'Ba sa o kolotang',r_owed_note:'Di-invoice tsohle tse sa lefuwang, tse diehileng haholo pele.',r_total_owed:'Kakaretso e sa kolotwang: {a}',r_overdue:'E fetileng nako: {a}',r_paid_h:'Ditefo tse amohetsweng nakong ena',r_none_paid:'Ha ho ditefo nakong ena.',r_none_owed:'Ha ho motho ya o kolotang. Ho monate!',r_share:'Romela tlaleho ka WhatsApp',r_copy:'Kopitsa tlaleho',r_copied:'Tlaleho e kopitsitswe',r_title:'Tlaleho ya {biz}: {p}',
 pn_lbl:'Dintlha tsa hao tsa lekunutu (ke wena feela ya di bonang)',pn_ph:'mohl. Tlisa di-fittings tsa 15mm. Khoutu ya heke 1234.',pn_h:'Dintlha tsa lekunutu',
-fb_h:'O leka Sharp? Re bolelle hore o nahana eng.',fb_btn:'Romela maikutlo ka WhatsApp',fb_msg:'Dumela! Maikutlo a ka ka app ya Sharp:\n',
+fb_h:'O leka EasyPaid? Re bolelle hore o nahana eng.',fb_btn:'Romela maikutlo ka WhatsApp',fb_msg:'Dumela! Maikutlo a ka ka app ya EasyPaid:\n',
 tagline:'Di-quote le di-invoice',back:'← Morao',nav_home:'Lehae',nav_docs:'Ditokomane',nav_new:'E ntjha',nav_biz:'Kgwebo',
 welcome_h:'Lefuwa kapele.',welcome_1:'Di-quote le di-invoice ka motsotso o le mong',welcome_2:'Di romele ka WhatsApp',welcome_3:'Bona hore na ke mang ya sa o kolotang',
 setup_btn:'Theha kgwebo ya ka',try_sample:'Qala o shebe mesebetsi ya mohlala',step1:'Mohato 1 ho 3',step2:'Mohato 2 ho 3',step3:'Mohato 3 ho 3',
@@ -625,7 +625,7 @@ trade:'Mosebetsi wa hao',choose_trade:'Kgetha mosebetsi wa hao',not_listed_opt:'
 own_h:'Dintho tsa hao tsa mosebetsi',own_note:'Eketsa mesebetsi eo o e etsang haholo, le theko ya hao e tlwaelehileng. E hlaha e le dikonopo tsa ho eketsa kapele.',job_ph:'Mosebetsi, mohl. Ho lokisa pompo ya borehole',price_ph:'Theko (R)',add:'Eketsa',no_own:'Ha o eso be le dintho tsa hao.',err_job:'Ngola lebitso la mosebetsi pele.',removed:'E tlositswe: {x}',
 bank_h:'Dintlha tsa banka bakeng sa tefo',usual_dep:'Depositi eo o tlwaetseng ho e kopa',terms:'Dipehelo tsa tefo (di hatiswa ho ditokomane tsohle)',
 backup_h:'Backup',backup_note:'Hajwale mesebetsi ya hao e bolokilwe mohaleng ona feela. Kopitsa khoutu ya backup mme o e kenye ho WhatsApp “Message yourself” hore e bolokehe. O ka e kgutlisa mohaleng ofe kapa ofe.',copy_backup:'Kopitsa khoutu ya backup',restore_h:'Kgutlisa ka khoutu ya backup',restore_ph:'Kenya khoutu ya hao ya backup mona',restore:'Kgutlisa',start_over:'Qala botjha',clear_all:'Hlakola mesebetsi yohle o qale botjha',
-clear_confirm:'Tobetsa hape: sena se hlakola mesebetsi yohle',cleared:'Ho hlakile. Kenya dintlha tsa hao ho qala.',backup_copied:'Khoutu ya backup e kopitsitswe. E kenye ho WhatsApp “Message yourself”.',hold_code:'Tobetsa o tshware khoutu ho e kopitsa',bad_backup:'Sena ha se shebahale jwalo ka khoutu ya backup ya Sharp. Kopitsa khoutu yohle o leke hape.',restore_confirm:'Tobetsa hape ho nkela data ya mohala ona sebaka (mesebetsi e {n})',restored:'Mesebetsi e {n} e kgutlisitswe',
+clear_confirm:'Tobetsa hape: sena se hlakola mesebetsi yohle',cleared:'Ho hlakile. Kenya dintlha tsa hao ho qala.',backup_copied:'Khoutu ya backup e kopitsitswe. E kenye ho WhatsApp “Message yourself”.',hold_code:'Tobetsa o tshware khoutu ho e kopitsa',bad_backup:'Sena ha se shebahale jwalo ka khoutu ya backup ya EasyPaid. Kopitsa khoutu yohle o leke hape.',restore_confirm:'Tobetsa hape ho nkela data ya mohala ona sebaka (mesebetsi e {n})',restored:'Mesebetsi e {n} e kgutlisitswe',
 m_intro_q:'Dumela {name}, quote ya hao ke ena, e tswang ho {biz}.',m_intro_i:'Dumela {name}, invoice ya hao ke ena, e tswang ho {biz}.',m_date:'Letsatsi',m_sub:'Kakaretso e nyane',m_vat:'VAT 15%',m_total:'Kakaretso',
 m_valid:'Quote ena e sebetsa ho fihlela {d}.',m_dep_q:' Ho hlokeha depositi ya {p}% (*{a}*) ho behela mosebetsi nako.',m_accept:' Araba ka *E* ho amohela, mme re tla o behela nako.',
 m_paid_so_far:'E lefilweng ho fihlela jwale: {a}',m_bal_due:'*E setseng ho lefuwa: {a}*',m_pay_bal_by:'Ka kopo lefa e setseng pele ho {d}.',m_dep_now:'*Depositi e lokelang jwale: {a}* ({p}%)',m_bal_by:'E setseng ya {a} e lokela pele ho {d}.',m_pay_by:'Ka kopo lefa pele ho {d}.',
@@ -762,7 +762,7 @@ const sig=()=>`\n${S.biz.name}${S.biz.phone?' · '+S.biz.phone:''}`;
 function bankLines(ref){const b=S.biz;if(!b.acc)return'';return`\n\n${m('m_bank_h')}\n${m('m_bank')}: ${b.bank}\n${m('m_holder')}: ${b.accName}\n${m('m_accno')}: ${b.acc}\n${m('m_branch')}: ${b.branch}\n${m('m_ref')}: ${ref}`}
 function message(d){
   const b=S.biz,tt=tot(d),q=d.type==='Q',ml=ML();
-  let s=m(q?'m_intro_q':'m_intro_i',{name:first(d.client),biz:b.name||'Sharp'})+`\n\n*${q?m('kind_quote'):(b.vatNo&&d.vat?'TAX INVOICE':m('kind_inv'))} ${d.num}*\n${m('m_date')}: ${nice(d.date,ml)}\n\n`;
+  let s=m(q?'m_intro_q':'m_intro_i',{name:first(d.client),biz:b.name||'EasyPaid'})+`\n\n*${q?m('kind_quote'):(b.vatNo&&d.vat?'TAX INVOICE':m('kind_inv'))} ${d.num}*\n${m('m_date')}: ${nice(d.date,ml)}\n\n`;
   s+=d.items.map(i=>`• ${i.d}${num(i.q)!==1?` (${num(i.q)} × ${money(num(i.p))})`:''}: ${money(num(i.q)*num(i.p))}`).join('\n');
   if(d.vat)s+=`\n\n${m('m_sub')}: ${money(tt.sub)}\n${m('m_vat')}: ${money(tt.vat)}`;
   s+=`\n\n*${m('m_total')}: ${money(tt.total)}*`;
@@ -779,7 +779,7 @@ function message(d){
   return s+`\n\n${m('m_thanks')}`+sig();
 }
 function reminder(d){
-  const late=daysBetween(d.due,today()),b=S.biz,ml=ML(),pd=paidAmt(d),dp=depAmt(d),name=first(d.client),biz=b.name||'Sharp';
+  const late=daysBetween(d.due,today()),b=S.biz,ml=ML(),pd=paidAmt(d),dp=depAmt(d),name=first(d.client),biz=b.name||'EasyPaid';
   const when=late>0?m('w_was',{d:nice(d.due,ml)}):late===0?m('w_today'):m('w_is',{d:nice(d.due,ml)});
   let s;
   if(pd===0&&dp&&dp<tot(d).total&&late<0)s=m('m_rem_dep',{name,biz,a:money(dp),n:d.num});
@@ -975,7 +975,7 @@ function repData(){
     received:pays.reduce((s,x)=>s+num(x.p.amt),0),pays,owed,owedTotal:owed.reduce((s,d)=>s+bal(d),0),overdue:owed.filter(d=>d.status==='sent'&&daysBetween(d.due,td)>0).reduce((s,d)=>s+bal(d),0)};
 }
 function repText(R){
-  let s=`*${t('r_title',{biz:S.biz.name||'Sharp',p:t('p_'+per)})}*\n${t('r_range',{a:nice(R.a),b:nice(R.b)})}\n\n${t('r_invoiced')}: ${money(R.invoiced)}\n${t('r_received')}: ${money(R.received)}\n${t('r_jobs')}: ${R.jobs}\n${t('r_quotes')}: ${R.quotes} (${t('r_accepted',{n:R.acc})})\n\n*${t('r_owed_h')}*\n`;
+  let s=`*${t('r_title',{biz:S.biz.name||'EasyPaid',p:t('p_'+per)})}*\n${t('r_range',{a:nice(R.a),b:nice(R.b)})}\n\n${t('r_invoiced')}: ${money(R.invoiced)}\n${t('r_received')}: ${money(R.received)}\n${t('r_jobs')}: ${R.jobs}\n${t('r_quotes')}: ${R.quotes} (${t('r_accepted',{n:R.acc})})\n\n*${t('r_owed_h')}*\n`;
   s+=R.owed.length?R.owed.map(d=>`• ${d.client}, ${d.num}: ${money(bal(d))} (${status(d)[0]})`).join('\n'):t('r_none_owed');
   s+=`\n\n*${t('r_total_owed',{a:money(R.owedTotal)})}*`;if(R.overdue)s+=`\n${t('r_overdue',{a:money(R.overdue)})}`;
   return s;
@@ -1043,7 +1043,7 @@ function docPdf(d){
 }
 function repPdf(R0){
   const P=pdfBase(),doc=P.doc,M=P.M,R=P.R;
-  P.top(S.biz.name||'Sharp',t('r_range',{a:nice(R0.a),b:nice(R0.b)}),t('rep_h').toUpperCase(),t('p_'+per));
+  P.top(S.biz.name||'EasyPaid',t('r_range',{a:nice(R0.a),b:nice(R0.b)}),t('rep_h').toUpperCase(),t('p_'+per));
   const box=(lab,val,x,hl)=>{if(hl){doc.setFillColor(11,61,46)}else{doc.setFillColor(243,245,242)}doc.roundedRect(x,P.y-5,41,20,2,2,'F');P.font('normal',8.5,hl?[207,233,223]:[100,100,100]);doc.text(doc.splitTextToSize(clean(lab),37),x+3,P.y);P.font('bold',12,hl?[46,196,160]:[20,20,20]);doc.text(clean(val),x+3,P.y+10)};
   box(t('r_received'),money(R0.received),M,true);box(t('r_invoiced'),money(R0.invoiced),M+44.5);box(t('r_jobs'),String(R0.jobs),M+89);box(t('r_quotes'),R0.quotes+' ('+t('r_accepted',{n:R0.acc})+')',M+133.5);
   P.y+=26;
@@ -1070,7 +1070,7 @@ async function sharePdf(kind,id){
   let blob,name,title;
   try{
     if(kind==='doc'){const d=byId(id);blob=docPdf(d);title=d.num+' '+d.client;}
-    else{const R0=repData();blob=repPdf(R0);title=(S.biz.name||'Sharp')+' '+t('rep_h')+' '+R0.a+' '+R0.b}
+    else{const R0=repData();blob=repPdf(R0);title=(S.biz.name||'EasyPaid')+' '+t('rep_h')+' '+R0.a+' '+R0.b}
   }catch(e){toast(t('pdf_fail'));return}
   name=title.replace(/[^A-Za-z0-9 _.-]/g,'').replace(/\s+/g,' ').trim()+'.pdf';
   const file=new File([blob],name,{type:'application/pdf'});
