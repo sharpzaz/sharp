@@ -1,0 +1,1217 @@
+<!DOCTYPE html>
+<html lang="en-ZA">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#0b3d2e">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="EasyPaid">
+<meta name="description" content="Quotes and invoices on WhatsApp for South African tradespeople.">
+<title>EasyPaid Quotes and Invoices</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,100..900&display=swap" rel="stylesheet">
+<style>
+/* VOICE: practical, calm, a tradesperson's tool that gets them paid
+   IDEA: a bank-green money book — the deep green of a cheque book, mint for money coming in
+   PICTURE: each quote or invoice drawn as a clean page with a mint top edge
+   COLOUR+TYPE: deep green #0b3d2e, mint #2ec4a0, off-white paper; Archivo wide 800 + Archivo
+   LAYOUT: one phone column, green money band on top, tab bar at the bottom */
+:root{color-scheme:light dark;--bg:light-dark(#f3f5f2,#0d1512);--card:light-dark(#fff,#16211d);--ink:light-dark(#11201a,#eaf2ee);--mute:light-dark(#5b6a63,#9db0a7);--line:light-dark(#d7dfda,#2a3833);--brand:#0b3d2e;--mint:#2ec4a0;--mintInk:#05261c;--acc:light-dark(#0b7a60,#5fe0c2);--red:light-dark(#c0262d,#ff8a8a);--ok:light-dark(#0b7a50,#62d49f);--mainBg:light-dark(#0b3d2e,#2ec4a0);--mainInk:light-dark(#fff,#05261c)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Archivo,system-ui,sans-serif;overflow-x:clip;padding-bottom:84px}
+h1,h2{font-stretch:112%;font-weight:800;line-height:1.08;margin:0;text-wrap:balance}
+h2{font-size:20px;margin:26px 0 10px}
+.wrap{max-width:640px;margin:0 auto;padding:0 16px}
+button,.btn{font:inherit;font-weight:600;min-height:44px;padding:10px 16px;border-radius:10px;border:1.5px solid var(--ink);background:var(--card);color:var(--ink);cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;justify-content:center;gap:6px;white-space:nowrap}
+.btn.main,button.main{background:var(--mainBg);color:var(--mainInk);border-color:var(--mainBg)}
+.btn.wa{background:var(--mint);border-color:var(--mint);color:var(--mintInk)}
+button.quiet{border-color:var(--line)}
+button.danger{border-color:var(--red);color:var(--red)}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+[hidden]{display:none!important}
+.wide{width:100%;margin-top:10px}
+.ico{width:20px;height:20px;flex:none;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+input,textarea,select{font:inherit;font-size:16px;width:100%;min-height:44px;padding:10px 12px;border:1.5px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink)}
+textarea{min-height:76px;resize:vertical}
+label{display:block;font-size:14px;font-weight:600;color:var(--mute);margin:14px 0 5px}
+.row{display:flex;gap:8px;flex-wrap:wrap}
+.grid2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:0 12px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px}
+.num{font-variant-numeric:tabular-nums;white-space:nowrap;text-align:right}
+.chip{font-size:13px;font-weight:700;padding:3px 9px;border-radius:12px;border:1.5px solid currentColor;max-width:100%;line-height:1.3}
+.c-late{color:var(--red)}.c-ok{color:var(--ok)}.c-wait{color:var(--acc)}.c-draft{color:var(--mute)}
+.note{font-size:13px;color:var(--mute)}
+.err{color:var(--red);font-weight:600;min-height:1.5em;margin:8px 0 0}
+.part{font-size:13px;color:var(--mute)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.top{background:var(--brand);color:#fff}
+.top .wrap{display:flex;justify-content:space-between;align-items:center;min-height:56px;gap:10px}
+.lft{display:flex;align-items:center;gap:10px}
+.logo{font-size:22px;font-stretch:125%;font-weight:800;letter-spacing:-.01em}
+.logo i{font-style:normal;background:var(--mint);color:var(--mintInk);padding:0 6px;border-radius:5px;margin-left:2px}
+.hb{background:rgba(255,255,255,.12);color:#fff;border-color:rgba(255,255,255,.35);min-height:40px;padding:6px 12px}
+.top small{font-weight:600;font-size:14px;text-align:right;color:#cfe9df;overflow-wrap:anywhere}
+</style>
+<header class="top"><div class="wrap"><span class="lft"><button class="hb" data-act="back" id="backBtn" hidden data-i="back">← Back</button><span class="logo">Easy<i>Paid</i></span></span><small id="bizTop"></small></div></header>
+
+<!-- SETUP -->
+<style>
+body.setup .tabs{display:none}
+#v-setup .wrap{padding-top:22px;padding-bottom:40px}
+.sh{font-size:clamp(30px,8vw,42px);margin:6px 0 12px}
+.kick{margin:0;font-weight:700;color:var(--acc)}
+.dots{display:flex;gap:6px;margin-bottom:14px}.dots i{height:6px;flex:1;border-radius:3px;background:var(--line)}.dots i.on{background:var(--acc)}
+.tradegrid,.langs{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}
+.tradegrid button,.langs button{min-height:42px;padding:6px 12px;border-color:var(--line);font-weight:500;white-space:normal}
+.tradegrid button[aria-pressed=true],.langs button[aria-pressed=true]{background:var(--mainBg);color:var(--mainInk);border-color:var(--mainBg)}
+.welcome{background:var(--brand);color:#fff;border-radius:18px;padding:24px 20px;margin-bottom:16px;border-bottom:5px solid var(--mint)}
+.welcome ul{margin:0;padding-left:20px;font-weight:600;color:#dff3ec}
+.welcome li::marker{color:var(--mint)}
+.welcome p{margin:0;color:#dff3ec}
+</style>
+<main class="view" id="v-setup" hidden><div class="wrap">
+  <section data-step="0">
+    <div class="langs" id="w-langs" role="group" aria-label="Language"></div>
+    <div class="welcome"><h1 class="sh" data-i="welcome_h"></h1>
+      <ul><li data-i="welcome_1"></li><li data-i="welcome_2"></li><li data-i="welcome_3"></li></ul></div>
+    <button class="main wide" data-act="step" data-s="1" data-i="setup_btn"></button>
+    <button class="wide" data-act="trysample" data-i="try_sample"></button>
+  </section>
+  <section data-step="1" hidden>
+    <div class="dots"><i class="on"></i><i></i><i></i></div>
+    <p class="kick" data-i="step1"></p><h1 class="sh" data-i="s1_h"></h1>
+    <label for="w-name" data-i="biz_name"></label><input id="w-name" data-ip="biz_ph" autocomplete="organization">
+    <label for="w-phone" data-i="your_phone"></label><input id="w-phone" type="tel" inputmode="tel" placeholder="082 555 0142">
+    <p class="err" id="w1err" role="alert"></p>
+    <button class="main wide" data-act="step" data-s="2" data-i="next"></button>
+  </section>
+  <section data-step="2" hidden>
+    <div class="dots"><i class="on"></i><i class="on"></i><i></i></div>
+    <p class="kick" data-i="step2"></p><h1 class="sh" data-i="s2_h"></h1>
+    <div class="tradegrid" id="w-trades"></div>
+    <div id="w-otherBox" hidden><label for="w-other" data-i="type_trade"></label><input id="w-other" data-ip="job_trade_ph"></div>
+    <p class="err" id="w2err" role="alert"></p>
+    <button class="main wide" data-act="step" data-s="3" data-i="next"></button>
+  </section>
+  <section data-step="3" hidden>
+    <div class="dots"><i class="on"></i><i class="on"></i><i class="on"></i></div>
+    <p class="kick" data-i="step3"></p><h1 class="sh" data-i="s3_h"></h1>
+    <p class="note" data-i="s3_note"></p>
+    <label for="w-bank" data-i="bank"></label><select id="w-bank"></select>
+    <p class="note" id="w-branchNote"></p>
+    <div id="w-branchBox" hidden><label for="w-branch" data-i="branch"></label><input id="w-branch" inputmode="numeric"></div>
+    <label for="w-accName" data-i="acc_name"></label><input id="w-accName">
+    <label for="w-acc" data-i="acc_no"></label><input id="w-acc" inputmode="numeric">
+    <button class="main wide" data-act="finish" data-i="finish"></button>
+    <button class="quiet wide" data-act="finish" data-skip="1" data-i="skip"></button>
+  </section>
+  <section data-step="4" hidden>
+    <div class="welcome"><h1 class="sh" data-i="ready_h"></h1><p data-i="ready_p"></p></div>
+    <button class="main wide" data-act="firstquote" data-i="first_quote"></button>
+    <button class="wide" data-act="gohome" data-i="go_home"></button>
+  </section>
+</div></main>
+
+<!-- HOME -->
+<style>
+.hero{background:var(--brand);color:#fff;padding:20px 0 24px;border-bottom:5px solid var(--mint)}
+.hero p{margin:0;font-weight:600;color:#cfe9df}
+.big{font-size:clamp(40px,12vw,60px);font-stretch:112%;font-weight:800;line-height:1;margin:6px 0 8px;font-variant-numeric:tabular-nums;color:#fff}
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:16px}
+.stats div{background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.16);border-radius:12px;padding:8px 10px}
+.stats b{display:block;font-size:19px;font-stretch:112%;font-variant-numeric:tabular-nums;white-space:nowrap;color:var(--mint)}
+.stats span{font-size:13px;color:#cfe9df;line-height:1.3;display:block}
+.item{padding:14px;display:grid;gap:10px;margin-bottom:10px}
+.item .l1{display:flex;justify-content:space-between;gap:10px;align-items:baseline}
+.item .who{font-weight:700;overflow-wrap:anywhere}
+.item .amt{font-weight:800;font-stretch:112%}
+.item .l2{display:flex;justify-content:space-between;gap:8px;align-items:center;flex-wrap:wrap;font-size:14px;color:var(--mute)}
+.item .acts{display:flex;gap:8px;flex-wrap:wrap}
+.item .acts>*{flex:1 1 120px;white-space:normal;text-align:center}
+.item .acts .wa{flex-basis:100%}
+.empty{padding:22px;text-align:center;color:var(--mute);border:1.5px dashed var(--line);border-radius:14px}
+.fb{padding:14px;margin:26px 0 8px;text-align:center}
+.fb b{display:block}
+.sample{margin:14px 0 0;padding:12px;border-radius:12px;background:var(--card);border:1px solid var(--line);font-size:14px}
+.popbtn{width:100%;margin-top:10px;justify-content:flex-start;gap:12px;text-align:left;white-space:normal;padding:12px 14px;border:1.5px solid var(--acc);color:var(--ink)}
+.popbtn svg{width:28px;height:28px;flex:none;stroke:var(--acc);fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.popbtn small{display:block;font-weight:400;color:var(--mute);font-size:14px}
+</style>
+<main class="view" id="v-home">
+  <section class="hero"><div class="wrap">
+    <p data-i="owe_you"></p>
+    <div class="big" id="owed">R 0,00</div>
+    <p id="owedSub"></p>
+    <div class="stats">
+      <div><b id="stLate">0</b><span data-i="st_late"></span></div>
+      <div><b id="stQuotes">0</b><span data-i="st_quotes"></span></div>
+      <div><b id="stPaid">R 0</b><span data-i="st_paid"></span></div>
+    </div>
+  </div></section>
+  <div class="wrap">
+    <div class="sample" id="sampleNote" hidden><span data-i="sample_note"></span><button class="main wide" data-act="startsetup" data-i="setup_own"></button></div>
+    <div class="row" style="margin-top:16px"><button class="main" data-act="new" data-t="I" style="flex:1" data-i="new_inv"></button><button data-act="new" data-t="Q" style="flex:1" data-i="new_q"></button></div>
+    <button class="popbtn" data-act="pop"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h16v16H4z"/><path d="M8 12l3 3 5-6"/></svg><span><b data-i="pop_btn_h"></b><small data-i="pop_btn_s"></small></span></button>
+    <button class="popbtn" data-act="report"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg><span><b data-i="rep_btn_h"></b><small data-i="rep_btn_s"></small></span></button>
+    <div id="setupNote"></div>
+    <h2 data-i="chase_h"></h2>
+    <div id="owedList"></div>
+    <h2 data-i="quotes_h"></h2>
+    <div id="quoteList"></div>
+    <div class="fb card"><b data-i="fb_h"></b><a class="btn wa wide fbl" target="_blank" rel="noopener" data-i="fb_btn"></a></div>
+  </div>
+</main>
+
+<!-- DOCUMENTS -->
+<style>
+.filters{display:flex;gap:8px;overflow-x:auto;padding:16px 0 12px}
+.filters button{flex:none;border-color:var(--line);min-height:40px;padding:6px 14px}
+.filters button[aria-pressed=true]{background:var(--mainBg);color:var(--mainInk);border-color:var(--mainBg)}
+.doc{width:100%;text-align:left;display:grid;gap:4px;padding:12px 14px;margin-bottom:8px;border:1px solid var(--line);border-radius:12px;background:var(--card);font-weight:400;white-space:normal}
+.doc .l1{display:flex;justify-content:space-between;gap:10px;width:100%}
+.doc .l2{display:flex;justify-content:space-between;gap:10px;width:100%;font-size:14px;color:var(--mute);align-items:center}
+</style>
+<main class="view" id="v-docs" hidden><div class="wrap">
+  <h1 style="font-size:32px;margin-top:22px" data-i="docs_h"></h1>
+  <div class="filters" role="group">
+    <button data-act="filter" data-f="all" aria-pressed="true" data-i="f_all"></button>
+    <button data-act="filter" data-f="Q" aria-pressed="false" data-i="f_q"></button>
+    <button data-act="filter" data-f="I" aria-pressed="false" data-i="f_i"></button>
+    <button data-act="filter" data-f="unpaid" aria-pressed="false" data-i="f_unpaid"></button>
+  </div>
+  <input id="search" type="search" data-ip="search">
+  <div id="docList" style="margin-top:12px"></div>
+</div></main>
+
+<!-- EDITOR -->
+<style>
+.seg{display:grid;grid-template-columns:1fr 1fr;border:1.5px solid var(--mainBg);border-radius:10px;overflow:hidden;margin-top:18px}
+.seg button{border:0;border-radius:0;background:transparent}
+.seg button[aria-pressed=true]{background:var(--mainBg);color:var(--mainInk)}
+.qhead{display:flex;justify-content:space-between;align-items:baseline;gap:8px;font-size:14px;color:var(--mute);margin-bottom:8px}
+.quick{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 14px}
+.quick button{min-height:40px;padding:6px 12px;border-color:var(--line);font-weight:500;white-space:normal;text-align:left;font-size:15px}
+.quick button b{color:var(--acc);font-weight:800}
+.li{padding:12px;margin-bottom:10px}
+.li .r2{display:grid;grid-template-columns:70px minmax(0,1fr) auto 44px;gap:8px;align-items:center;margin-top:8px}
+.li .lt{font-weight:700}
+.x{padding:0;width:44px;border-color:var(--line);font-size:20px}
+.edtot{padding:14px;margin-top:14px}
+.edtot div{display:flex;justify-content:space-between}
+.edtot .g{font-size:22px;font-weight:800;font-stretch:112%;border-top:2px solid var(--ink);margin-top:6px;padding-top:6px}
+.check{display:flex;gap:10px;align-items:center;font-size:16px;color:var(--ink);margin-top:16px}
+.check input{width:24px;min-height:24px;height:24px;accent-color:var(--acc)}
+.pnl{display:flex;align-items:center;gap:6px;color:var(--ink)}
+.pnl svg,.pnote svg{width:16px;height:16px;flex:none;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.pnt{background:light-dark(#fff8e6,#2a2412);border-color:light-dark(#ecd9a6,#5a4a20)}
+.pnote{padding:12px 14px;border-radius:12px;background:light-dark(#fff8e6,#2a2412);border:1px dashed light-dark(#d9c07a,#7a6530);white-space:pre-wrap;overflow-wrap:anywhere}
+.pnote b{display:flex;align-items:center;gap:6px;margin-bottom:4px;font-size:14px}
+.bar{display:flex;gap:10px;margin:22px 0}
+.bar>*{flex:1}
+</style>
+<main class="view" id="v-edit" hidden><div class="wrap">
+  <h1 id="edTitle" style="font-size:32px;margin-top:22px"></h1>
+  <div class="seg" id="edType" role="group">
+    <button data-act="settype" data-t="Q" aria-pressed="true" data-i="quote"></button>
+    <button data-act="settype" data-t="I" aria-pressed="false" data-i="invoice"></button>
+  </div>
+  <label for="f-client" data-i="client_name"></label>
+  <input id="f-client" data-f="client" autocomplete="off" data-ip="client_ph">
+  <label for="f-phone" data-i="client_wa"></label>
+  <input id="f-phone" data-f="phone" type="tel" inputmode="tel" placeholder="082 123 4567">
+  <div class="grid2">
+    <div><label for="f-date" data-i="date"></label><input id="f-date" data-f="date" type="date"></div>
+    <div><label for="f-due" id="dueLbl"></label><input id="f-due" data-f="due" type="date"></div>
+  </div>
+  <h2 data-i="work_h"></h2>
+  <div class="qhead"><span id="qLbl"></span><button class="quiet" data-act="nav" data-v="settings" style="min-height:36px;padding:4px 10px;font-size:14px" data-i="change_trade"></button></div>
+  <div class="quick" id="quick"></div>
+  <div id="edItems"></div>
+  <button class="quiet wide" data-act="additem" data-i="add_line"></button>
+  <label class="check"><input type="checkbox" id="f-vat" data-f="vat"> <span data-i="add_vat"></span></label>
+  <label for="f-dep" data-i="deposit_needed"></label>
+  <select id="f-dep" data-f="dep" class="depsel"></select>
+  <div class="card edtot" id="edTot"></div>
+  <label for="f-notes" data-i="notes_lbl"></label>
+  <textarea id="f-notes" data-f="notes" data-ip="notes_ph"></textarea>
+  <label for="f-pnotes" class="pnl"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg><span data-i="pn_lbl"></span></label>
+  <textarea id="f-pnotes" data-f="pnotes" data-ip="pn_ph" class="pnt"></textarea>
+  <p class="err" id="edErr" role="alert"></p>
+  <div class="bar"><button class="quiet" data-act="cancel" data-i="cancel"></button><button class="main" data-act="save" data-i="save"></button></div>
+</div></main>
+
+<!-- VIEW ONE DOCUMENT -->
+<style>
+.paper{background:#fff;color:#141414;border-radius:4px;padding:20px 18px 22px;margin:18px 0 6px;box-shadow:0 1px 0 #0000000d,0 10px 28px -12px #0000004d;position:relative;overflow:hidden;border-top:8px solid var(--mint)}
+.ph{display:flex;justify-content:space-between;gap:12px;align-items:flex-start;border-bottom:2px solid #0b3d2e;padding-bottom:12px}
+.ph .bn{font-size:20px;font-stretch:112%;font-weight:800;display:block;line-height:1.1;color:#0b3d2e}
+.ph small{display:block;font-size:13px;color:#555;margin-top:4px;overflow-wrap:anywhere}
+.ph .dt{text-align:right;flex:none}
+.ph .kind{display:block;font-size:13px;font-weight:800;letter-spacing:.04em;color:#0b7a60}
+.ph .dt b{font-size:18px;font-stretch:112%;white-space:nowrap}
+.meta{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr) minmax(0,1fr);gap:10px;padding:12px 0;font-size:14px}
+.meta small{display:block;color:#666;font-size:13px}
+.meta b{overflow-wrap:anywhere}
+.its{width:100%;border-collapse:collapse;font-size:15px}
+.its th{text-align:left;font-size:13px;color:#666;font-weight:600;border-bottom:1px solid #ccc;padding:6px 0}
+.its td{padding:9px 0;border-bottom:1px dashed #d4d4d4;vertical-align:top}
+.its td small{display:block;color:#666;font-size:13px}
+.its .num{padding-left:10px}
+.its th.num{text-align:right}
+.tt{margin-left:auto;width:min(100%,270px);padding-top:10px;font-size:15px}
+.tt div{display:flex;justify-content:space-between;gap:12px;padding:2px 0}
+.tt .g{font-size:21px;font-weight:800;font-stretch:112%;border-top:2px solid #0b3d2e;margin-top:6px;padding-top:6px}
+.tt .dp{color:#0b7a60;font-weight:700}
+.bank{margin-top:16px;padding:10px 12px;background:#ecf6f1;border-radius:6px;font-size:14px}
+.terms{font-size:13px;color:#555;margin:12px 0 0}
+.stamp{position:absolute;right:14px;top:96px;transform:rotate(-12deg);border:3px solid #0b7a50;color:#0b7a50;font-weight:800;font-stretch:125%;font-size:24px;padding:2px 12px;border-radius:8px;opacity:.85}
+.vacts{display:grid;gap:10px;margin:18px 0}
+.vacts .two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
+.vacts .two button{white-space:normal}
+.msg{margin-top:10px;font-size:14px}
+.msg summary{cursor:pointer;font-weight:600;min-height:44px;display:flex;align-items:center}
+.msg pre{white-space:pre-wrap;font:14px/1.45 Archivo,sans-serif;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:12px;margin:0}
+.mi{display:flex;align-items:center;gap:10px;padding:8px 8px 8px 14px;margin-bottom:8px}
+.mi span{flex:1;overflow-wrap:anywhere}
+@media(max-width:420px){.meta{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.meta>div:first-child{grid-column:1/-1}}
+</style>
+<main class="view" id="v-view" hidden><div class="wrap">
+  <div id="paper"></div>
+  <div id="vActs" class="vacts"></div>
+</div></main>
+
+<!-- POP CHECKER -->
+<style>
+.filebtn{width:100%;margin-top:16px;position:relative}
+.filebtn input{position:absolute;inset:0;opacity:0;cursor:pointer}
+#popImg img{display:block;max-width:100%;max-height:300px;margin:14px auto 0;border-radius:10px;border:1px solid var(--line)}
+.match{padding:12px 14px;margin-top:14px;border-radius:12px;border:1.5px solid var(--line)}
+.match.ok{border-color:var(--ok)}.match.warn{border-color:var(--red)}
+.match b{display:block}
+.careful{margin-top:14px;padding:12px 14px;border-radius:12px;background:var(--card);border-left:5px solid var(--mint);font-size:14px}
+.spin{display:inline-block;width:14px;height:14px;border:2px solid var(--line);border-top-color:var(--acc);border-radius:50%;animation:sp .8s linear infinite;vertical-align:-2px;margin-right:6px}
+@keyframes sp{to{transform:rotate(360deg)}}
+</style>
+<main class="view" id="v-pop" hidden><div class="wrap">
+  <h1 style="font-size:32px;margin-top:22px" data-i="pop_h"></h1>
+  <p class="note" data-i="pop_intro"></p>
+  <label class="btn main filebtn"><span data-i="choose_pop"></span><input type="file" id="popFile" accept="image/*"></label>
+  <div id="popImg"></div>
+  <p id="popStatus" class="note" role="status"></p>
+  <div id="popForm" hidden>
+    <div class="grid2">
+      <div><label for="popAmt" data-i="amt_paid"></label><input id="popAmt" inputmode="decimal"></div>
+      <div><label for="popDate" data-i="date_paid"></label><input id="popDate" type="date"></div>
+    </div>
+    <label for="popRef" data-i="pop_ref"></label><input id="popRef" autocomplete="off">
+    <label for="popInv" data-i="which_inv"></label><select id="popInv"></select>
+    <div id="popMatch"></div>
+    <p class="err" id="popErr" role="alert"></p>
+    <button class="main wide" data-act="poprec" data-i="rec_this"></button>
+    <div class="careful"><b data-i="careful_b"></b> <span data-i="careful"></span></div>
+  </div>
+  <div style="height:24px"></div>
+</div></main>
+
+<!-- REPORT -->
+<style>
+.rgrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px;margin-top:6px}
+.rstat{padding:12px 14px}
+.rstat span{display:block;font-size:13px;color:var(--mute)}
+.rstat b{display:block;font-size:clamp(20px,6vw,26px);font-stretch:112%;font-variant-numeric:tabular-nums;white-space:nowrap}
+.rstat small{display:block;font-size:13px;color:var(--mute)}
+.rstat.hl{background:var(--brand);border-color:var(--brand);color:#fff}.rstat.hl span,.rstat.hl small{color:#cfe9df}.rstat.hl b{color:var(--mint)}
+.rrow{display:flex;justify-content:space-between;gap:10px;align-items:center;padding:10px 14px;margin-bottom:8px}
+.rrow .who{font-weight:700;overflow-wrap:anywhere}
+.rsum{display:flex;justify-content:space-between;gap:10px;font-weight:800;padding:4px 2px 0;flex-wrap:wrap}
+</style>
+<main class="view" id="v-report" hidden><div class="wrap">
+  <h1 style="font-size:32px;margin-top:22px" data-i="rep_h"></h1>
+  <div class="filters" id="repPer" role="group"></div>
+  <p class="note" id="repRange" style="margin:0 0 8px"></p>
+  <div class="rgrid" id="repStats"></div>
+  <h2 data-i="r_owed_h"></h2>
+  <p class="note" data-i="r_owed_note" style="margin-top:-4px"></p>
+  <div id="repOwed"></div>
+  <h2 data-i="r_paid_h"></h2>
+  <div id="repPaid"></div>
+  <a class="btn wa wide" id="repWa" target="_blank" rel="noopener" data-i="r_share" style="margin-top:20px"></a>
+  <button class="wide" data-act="reppdf"><svg viewBox="0 0 24 24" aria-hidden="true" class="ico"><path d="M6 3h9l4 4v14H6z"/><path d="M14 3v5h5M9 14h6M12 11v6"/></svg><span data-i="pdf_rep"></span></button>
+  <button class="wide quiet" data-act="repcopy" data-i="r_copy"></button>
+  <div style="height:24px"></div>
+</div></main>
+
+<!-- SETTINGS -->
+<style>
+.addrow{display:grid;grid-template-columns:minmax(0,1fr) 110px auto;gap:8px;margin-top:8px}
+@media(max-width:400px){.addrow{grid-template-columns:minmax(0,1fr) auto}.addrow input:first-child{grid-column:1/-1}}
+</style>
+<main class="view" id="v-settings" hidden><div class="wrap">
+  <h1 style="font-size:32px;margin-top:22px" data-i="biz_h"></h1>
+  <p class="note" data-i="biz_note"></p>
+  <div class="grid2">
+    <div><label for="s-lang" data-i="lang_app"></label><select id="s-lang"></select></div>
+    <div><label for="s-mlang" data-i="lang_msg"></label><select id="s-mlang"></select></div>
+  </div>
+  <label for="b-name" data-i="biz_name"></label><input id="b-name" data-b="name">
+  <label for="b-trade" data-i="trade"></label><select id="b-trade" data-b="trade"></select>
+  <div id="customBox" hidden><label for="b-customTrade" data-i="type_trade"></label><input id="b-customTrade" data-b="customTrade" data-ip="job_trade_ph"></div>
+  <p class="note" data-i="trade_note"></p>
+  <div class="grid2">
+    <div><label for="b-phone" data-i="phone"></label><input id="b-phone" data-b="phone" type="tel"></div>
+    <div><label for="b-email" data-i="email"></label><input id="b-email" data-b="email" type="email"></div>
+  </div>
+  <label for="b-addr" data-i="addr"></label><input id="b-addr" data-b="addr">
+  <label for="b-vatNo" data-i="vat_no"></label><input id="b-vatNo" data-b="vatNo">
+  <h2 data-i="own_h"></h2>
+  <p class="note" data-i="own_note"></p>
+  <div id="myList"></div>
+  <div class="addrow"><input id="mi-d" data-ip="job_ph"><input id="mi-p" inputmode="decimal" data-ip="price_ph"><button class="main" data-act="additm" data-i="add"></button></div>
+  <p class="err" id="miErr" role="alert"></p>
+  <h2 data-i="bank_h"></h2>
+  <div class="grid2">
+    <div><label for="b-bank" data-i="bank"></label><input id="b-bank" data-b="bank" list="bankList"><datalist id="bankList"></datalist></div>
+    <div><label for="b-branch" data-i="branch"></label><input id="b-branch" data-b="branch" inputmode="numeric"></div>
+  </div>
+  <label for="b-accName" data-i="acc_name"></label><input id="b-accName" data-b="accName">
+  <label for="b-acc" data-i="acc_no"></label><input id="b-acc" data-b="acc" inputmode="numeric">
+  <label for="b-depPct" data-i="usual_dep"></label><select id="b-depPct" data-b="depPct" class="depsel"></select>
+  <label for="b-terms" data-i="terms"></label><textarea id="b-terms" data-b="terms"></textarea>
+  <div class="fb card"><b data-i="fb_h"></b><a class="btn wa wide fbl" target="_blank" rel="noopener" data-i="fb_btn"></a></div>
+  <h2 data-i="backup_h"></h2>
+  <p class="note" data-i="backup_note"></p>
+  <button class="main wide" data-act="backup" data-i="copy_backup"></button>
+  <textarea id="backupOut" readonly hidden style="margin-top:10px"></textarea>
+  <details class="msg"><summary data-i="restore_h"></summary>
+    <textarea id="restoreTxt" data-ip="restore_ph"></textarea>
+    <p class="err" id="restErr" role="alert"></p>
+    <button class="wide" data-act="restore" data-i="restore"></button></details>
+  <h2 data-i="start_over"></h2>
+  <button class="danger wide" data-act="reset" data-i="clear_all"></button>
+  <div style="height:24px"></div>
+</div></main>
+
+<!-- TAB BAR + TOAST -->
+<style>
+.tabs{position:fixed;left:0;right:0;bottom:0;background:var(--card);border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(4,minmax(0,1fr));z-index:5}
+.tabs button{border:0;border-radius:0;background:transparent;flex-direction:column;gap:2px;font-size:13px;min-height:64px;padding:6px 2px;color:var(--mute);white-space:normal;line-height:1.15}
+.tabs button svg{width:24px;height:24px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.tabs button[aria-current=page]{color:var(--acc)}
+.tabs .new>span:first-child{background:var(--mint);color:var(--mintInk);border-radius:12px;width:44px;height:32px;display:grid;place-items:center}
+.toast{position:fixed;left:50%;bottom:84px;transform:translate(-50%,20px);opacity:0;background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:10px;font-weight:600;transition:.2s;pointer-events:none;max-width:90vw;z-index:6}
+.toast.on{opacity:1;transform:translate(-50%,0)}
+</style>
+<nav class="tabs" aria-label="Main">
+  <button data-act="nav" data-v="home" aria-current="page"><svg viewBox="0 0 24 24"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg><span data-i="nav_home"></span></button>
+  <button data-act="nav" data-v="docs"><svg viewBox="0 0 24 24"><path d="M6 3h9l4 4v14H6z"/><path d="M14 3v5h5M9 13h7M9 17h5"/></svg><span data-i="nav_docs"></span></button>
+  <button data-act="new" class="new"><span><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></span><span data-i="nav_new"></span></button>
+  <button data-act="nav" data-v="settings"><svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h10"/></svg><span data-i="nav_biz"></span></button>
+</nav>
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+window.SHARP_T={
+en:{
+pdf_btn:'Share as PDF',pdf_rep:'Share report as PDF',pdf_making:'Making the PDF…',pdf_fail:'Couldn’t make the PDF. Check your internet connection and try again.',pdf_saved:'PDF saved to your Downloads',pdf_here:'PDFs work in the version on your phone (your website link), not inside Claude.',made_with:'Made with EasyPaid',status_h:'Status',client_h:'Client',inv_h:'Invoice',
+rep_btn_h:'Weekly and monthly report',rep_btn_s:'Jobs done, money in, and who still owes you',rep_h:'Report',p_week:'This week',p_lweek:'Last week',p_month:'This month',p_lmonth:'Last month',p_year:'This year',r_range:'{a} to {b}',r_invoiced:'Invoiced',r_received:'Money received',r_jobs:'Jobs invoiced',r_quotes:'Quotes sent',r_accepted:'{n} accepted',r_owed_h:'Who still owes you',r_owed_note:'All unpaid invoices, most overdue first.',r_total_owed:'Total still owed: {a}',r_overdue:'Overdue: {a}',r_paid_h:'Payments received in this period',r_none_paid:'No payments in this period.',r_none_owed:'Nobody owes you anything. Lekker!',r_share:'Send report on WhatsApp',r_copy:'Copy report',r_copied:'Report copied',r_title:'{biz} report: {p}',
+pn_lbl:'Private notes (only you see this)',pn_ph:'e.g. Bring 15mm fittings. Gate code 1234. Materials cost me R1 200.',pn_h:'Private notes',
+fb_h:'Testing EasyPaid? Tell us what you think.',fb_btn:'Send feedback on WhatsApp',fb_msg:'Hi! My feedback on the EasyPaid app:\n',
+tagline:'Quotes and invoices',back:'← Back',nav_home:'Home',nav_docs:'Documents',nav_new:'New',nav_biz:'Business',
+welcome_h:'Get paid faster.',welcome_1:'Quotes and invoices in a minute',welcome_2:'Send them on WhatsApp',welcome_3:'See who still owes you',
+setup_btn:'Set up my business',try_sample:'Look around with sample jobs first',step1:'Step 1 of 3',step2:'Step 2 of 3',step3:'Step 3 of 3',
+s1_h:'Your business',biz_name:'Business name',biz_ph:'e.g. Mokoena Plumbing',your_phone:'Your phone number',err_name:'Type your business name.',next:'Next',
+s2_h:'What work do you do?',not_listed:'My trade isn’t listed',type_trade:'Type your trade',job_trade_ph:'e.g. Borehole drilling',err_trade:'Tap your trade, or choose “My trade isn’t listed”.',err_trade2:'Type your trade.',
+s3_h:'Where should clients pay you?',s3_note:'This goes on your invoices so clients can pay by EFT.',bank:'Bank',choose_bank:'Choose your bank',other_bank:'Other bank',branch_auto:'Branch code {c} (universal) will be added for you.',branch:'Branch code',acc_name:'Account holder',acc_no:'Account number',finish:'Finish',skip:'Skip for now',
+ready_h:'You’re ready!',ready_p:'Your first quote takes about a minute.',first_quote:'Make my first quote',go_home:'Go to the home screen',
+owe_you:'Clients owe you',unpaid_1:'1 unpaid invoice',unpaid_n:'{n} unpaid invoices',nobody_owes:'Nobody owes you anything right now.',st_late:'overdue',st_quotes:'quotes waiting',st_paid:'paid, last 30 days',
+sample_note:'You’re looking at sample jobs from a made-up plumber, so you can try everything.',setup_own:'Set up my own business',new_inv:'+ New invoice',new_q:'+ New quote',
+pop_btn_h:'Client sent a POP?',pop_btn_s:'Check it and record the payment',setup_card_h:'Add your banking details',setup_card_p:'They go on every invoice, so clients know where to pay.',add_details:'Add my details',
+chase_h:'Chase these payments',quotes_h:'Quotes waiting for an answer',due:'due {d}',sent_on:'sent {d}',x_of_y_paid:'{a} of {b} paid',
+send_inv:'Send invoice',remind_wa:'Remind on WhatsApp',paid_full:'Paid in full',open:'Open',no_unpaid:'No unpaid invoices. Lekker!',client_yes:'Client said yes',follow_up:'Follow up',no_quotes:'No quotes waiting. Tap New to send one.',
+s_accepted:'Accepted',s_expired:'Expired',s_waiting:'Waiting',s_draft:'Draft',s_paid:'Paid',s_notsent:'Not sent',s_part:'Part paid',s_late1:'1 day late',s_late:'{n} days late',s_today:'Due today',s_in1:'Due in 1 day',s_in:'Due in {n} days',
+docs_h:'Your documents',f_all:'All',f_q:'Quotes',f_i:'Invoices',f_unpaid:'Unpaid',search:'Search client or number',quote:'Quote',invoice:'Invoice',still_owed:'{a} still owed',nothing:'Nothing here yet.',
+new_quote_t:'New quote',new_inv_t:'New invoice',edit_quote_t:'Edit quote {n}',edit_inv_t:'Edit invoice {n}',client_name:'Client name',client_ph:'e.g. Sipho Dlamini',client_wa:'Client WhatsApp number',date:'Date',valid_until:'Valid until',pay_due:'Payment due',
+work_h:'What’s the work?',tap_add:'Tap to add',tap_add_pick:'Tap to add · pick your trade for more',change_trade:'Change trade',desc_ph:'Description, e.g. Replace geyser element',description:'Description',qty:'Qty',price_each:'Price each (R)',add_line:'+ Add a line',add_vat:'Add VAT (15%)',
+deposit_needed:'Deposit needed before work starts',no_deposit:'No deposit',upfront:'100% upfront',subtotal:'Subtotal',vat:'VAT 15%',total:'Total',deposit_pct:'Deposit ({p}%)',notes_lbl:'Notes for the client (optional)',notes_ph:'e.g. Includes 6-month warranty on labour',cancel:'Cancel',save:'Save',
+err_client:'Add the client’s name.',err_items:'Add at least one line of work.',saved:'Saved',added:'Added: {x}',
+kind_quote:'QUOTE',kind_inv:'INVOICE',for_:'For',bill_to:'Bill to',due_lbl:'Due',amount:'Amount',paid_on:'Paid {d}',balance:'Balance',deposit_n:'Deposit {p}%',pay_to:'Pay to:',acc:'Acc',branch_s:'Branch',ref:'Ref',stamp_paid:'PAID',made_from:'Made from quote {n}',
+send_wa:'Send on WhatsApp',resend_wa:'Resend on WhatsApp',yes_make_inv:'Client said yes → make invoice',rec_pay:'Record a payment',paid_owed:'{a} paid · {b} still owed',nothing_paid:'Nothing paid yet',amount_r:'Amount (R)',deposit_btn:'Deposit {a}',full_bal:'Full balance {a}',record:'Record payment',check_pop:'Check a POP screenshot instead',send_rem:'Send payment reminder',payments_rcv:'Payments received',edit:'Edit',copy_new:'Copy as new',delete:'Delete',see_msg:'See the WhatsApp message',copy_msg:'Copy message',
+tap_del:'Tap again to delete',deleted:'Deleted',msg_copied:'Message copied',hold_copy:'Press and hold the message to copy it',err_amt:'Type the amount you received.',recorded_full:'{n} is paid in full',recorded_part:'{a} recorded · {b} still owed',pay_removed:'Payment removed',inv_created:'Invoice {n} created. Send it when the job is done.',no_number:'No number saved, so pick the chat in WhatsApp',rem_opened:'Reminder opened in WhatsApp',marked_paid:'{a} recorded. {n} is paid.',
+pop_h:'Check a POP',pop_intro:'Choose the proof-of-payment screenshot your client sent, then record the payment against the right invoice.',choose_pop:'Choose POP screenshot',amt_paid:'Amount paid (R)',date_paid:'Date paid',pop_ref:'Reference on the POP',which_inv:'Which invoice is it for?',choose_inv:'Choose an invoice',owed_s:'{a} owed',
+no_match_h:'No invoice matched yet',no_match_p:'Pick the invoice this payment is for.',matched_by:'matched {h}',by_ref:'by the reference',by_amt:'by the amount',m_full:'This pays the invoice in full.',m_dep:'This is the {p}% deposit. {a} will still be owed.',m_part:'Part payment. {a} will still be owed.',m_over:'This is {a} more than the {b} owed. Check the amount.',m_dup:' A payment of this amount on this date is already recorded, so this POP may be a duplicate.',
+rec_this:'Record this payment',careful_b:'Check your bank app too.',careful:'A POP is only a picture, and fake POPs are common. Make sure the money is actually in your account before you start work or hand over goods.',
+pop_type:'Type the amount and reference from the POP below.',pop_reading:'Reading the POP…',pop_notpop:'This doesn’t look like a proof of payment. Type the details yourself if it is one.',pop_read:'Read {a}{from}. Check the details below.',pop_from:' from {p}',pop_noamt:'no amount',pop_rate:'Too many checks right now. Type the details below.',pop_fail:'Couldn’t read it automatically. Type the amount and reference below.',err_choose_inv:'Choose which invoice this payment is for.',err_pop_amt:'Type the amount on the POP.',
+biz_h:'Your business',biz_note:'This appears on every quote and invoice. It saves as you type.',lang_app:'App language',lang_msg:'Messages to clients in',same_app:'Same as app',phone:'Phone',email:'Email',addr:'Address',vat_no:'VAT number (leave empty if not registered)',
+trade:'Your trade',choose_trade:'Choose your trade',not_listed_opt:'My trade isn’t listed (type it)',trade_note:'Your trade gives you ready-made job lines when you make a quote. Prices you type are remembered for next time.',
+own_h:'Your own job items',own_note:'Add the jobs you do most, with your usual price. They show as quick-add buttons on every quote and invoice.',job_ph:'Job, e.g. Borehole pump repair',price_ph:'Price (R)',add:'Add',no_own:'No items of your own yet.',err_job:'Type the job name first.',removed:'Removed: {x}',
+bank_h:'Banking details for payment',usual_dep:'Usual deposit you ask for',terms:'Payment terms (printed on every document)',
+backup_h:'Backup',backup_note:'For now your jobs are saved only on this phone. Copy a backup code and paste it into WhatsApp “Message yourself” to keep it safe. You can restore it on any phone.',copy_backup:'Copy backup code',restore_h:'Restore from a backup code',restore_ph:'Paste your backup code here',restore:'Restore',start_over:'Start over',clear_all:'Clear all jobs and start fresh',
+clear_confirm:'Tap again: this deletes every job',cleared:'All clear. Add your details to start.',backup_copied:'Backup code copied. Paste it into WhatsApp “Message yourself”.',hold_code:'Press and hold the code to copy it',bad_backup:'That doesn’t look like a EasyPaid backup code. Copy the whole code and try again.',restore_confirm:'Tap again to replace this phone’s data ({n} jobs)',restored:'Restored {n} jobs',
+m_intro_q:'Hi {name}, here is your quote from {biz}.',m_intro_i:'Hi {name}, here is your invoice from {biz}.',m_date:'Date',m_sub:'Subtotal',m_vat:'VAT 15%',m_total:'Total',
+m_valid:'This quote is valid until {d}.',m_dep_q:' A {p}% deposit of *{a}* is needed to book the job.',m_accept:' Reply *YES* to accept and we’ll book you in.',
+m_paid_so_far:'Paid so far: {a}',m_bal_due:'*Balance due: {a}*',m_pay_bal_by:'Please pay the balance by {d}.',m_dep_now:'*Deposit due now: {a}* ({p}%)',m_bal_by:'Balance of {a} due by {d}.',m_pay_by:'Please pay by {d}.',
+m_bank_h:'*Banking details*',m_bank:'Bank',m_holder:'Account holder',m_accno:'Account no',m_branch:'Branch code',m_ref:'Reference',m_thanks:'Thank you!',
+m_rem:'Hi {name}, a friendly reminder from {biz} about invoice {n} for *{a}*. {when}',m_rem_part:'Hi {name}, thank you for the {p} already paid on invoice {n}. The balance of *{a}* is still owed. {when}',w_was:'It was due on {d}.',w_today:'It is due today.',w_is:'It is due on {d}.',
+m_rem_dep:'Hi {name}, a friendly reminder from {biz}: the deposit of *{a}* for invoice {n} is needed before we can start the job.',m_already:'If you’ve already paid, thank you, and please send the POP.',m_follow:'Hi {name}, just checking if you had a chance to look at quote {n} for {a}? Happy to answer any questions.'
+},
+zu:{
+pdf_btn:'Thumela njenge-PDF',pdf_rep:'Thumela umbiko njenge-PDF',pdf_making:'Kwenziwa i-PDF…',pdf_fail:'Akukwazekanga ukwenza i-PDF. Hlola i-inthanethi bese uzama futhi.',pdf_saved:'I-PDF ilondolozwe ku-Downloads',pdf_here:'Ama-PDF asebenza enguqulweni esefonini yakho (ilinki yewebhusayithi), hhayi ngaphakathi kwe-Claude.',made_with:'Kwenziwe nge-EasyPaid',status_h:'Isimo',client_h:'Ikhasimende',inv_h:'I-invoice',
+rep_btn_h:'Umbiko wamasonto namaviki',rep_btn_s:'Imisebenzi eyenziwe, imali engenile, nabasakukweleta',rep_h:'Umbiko',p_week:'Leli sonto',p_lweek:'Isonto eledlule',p_month:'Le nyanga',p_lmonth:'Inyanga edlule',p_year:'Lo nyaka',r_range:'{a} kuya ku-{b}',r_invoiced:'Okufakwe kuma-invoice',r_received:'Imali etholiwe',r_jobs:'Imisebenzi enama-invoice',r_quotes:'Ama-quote athunyelwe',r_accepted:'angu-{n} amukelwe',r_owed_h:'Abasakukweleta',r_owed_note:'Wonke ama-invoice angakakhokhelwa, kuqala lawo asedlule kakhulu isikhathi.',r_total_owed:'Isamba esisakweletwa: {a}',r_overdue:'Sekwedlule isikhathi: {a}',r_paid_h:'Izinkokhelo ezitholwe kulesi sikhathi',r_none_paid:'Azikho izinkokhelo kulesi sikhathi.',r_none_owed:'Akekho okukweletayo. Kuhle!',r_share:'Thumela umbiko nge-WhatsApp',r_copy:'Kopisha umbiko',r_copied:'Umbiko ukopishiwe',r_title:'Umbiko we-{biz}: {p}',
+pn_lbl:'Amanothi akho ayimfihlo (nguwe kuphela owabonayo)',pn_ph:'isib. Letha ama-fittings angu-15mm. Ikhodi yesango 1234.',pn_h:'Amanothi ayimfihlo',
+fb_h:'Uhlola i-EasyPaid? Sitshele ukuthi ucabangani.',fb_btn:'Thumela umbono nge-WhatsApp',fb_msg:'Sawubona! Umbono wami nge-app ye-EasyPaid:\n',
+tagline:'Ama-quote nama-invoice',back:'← Emuva',nav_home:'Ekhaya',nav_docs:'Amaphepha',nav_new:'Okusha',nav_biz:'Ibhizinisi',
+welcome_h:'Holelwa ngokushesha.',welcome_1:'Ama-quote nama-invoice ngomzuzu owodwa',welcome_2:'Wathumele nge-WhatsApp',welcome_3:'Bona ukuthi ubani osakukweleta',
+setup_btn:'Misa ibhizinisi lami',try_sample:'Qala ubuke imisebenzi eyisibonelo',step1:'Isinyathelo 1 kwezi-3',step2:'Isinyathelo 2 kwezi-3',step3:'Isinyathelo 3 kwezi-3',
+s1_h:'Ibhizinisi lakho',biz_name:'Igama lebhizinisi',biz_ph:'isib. Mokoena Plumbing',your_phone:'Inombolo yakho yocingo',err_name:'Bhala igama lebhizinisi lakho.',next:'Okulandelayo',
+s2_h:'Wenza muphi umsebenzi?',not_listed:'Umsebenzi wami awukho ohlwini',type_trade:'Bhala umsebenzi wakho',job_trade_ph:'isib. Ukumba ama-borehole',err_trade:'Thepha umsebenzi wakho, noma ukhethe “Umsebenzi wami awukho ohlwini”.',err_trade2:'Bhala umsebenzi wakho.',
+s3_h:'Amakhasimende akukhokhele kuphi?',s3_note:'Lokhu kuvela kuma-invoice akho ukuze amakhasimende akhokhe nge-EFT.',bank:'Ibhange',choose_bank:'Khetha ibhange lakho',other_bank:'Elinye ibhange',branch_auto:'Ikhodi yegatsha {c} (universal) izokufakelwa.',branch:'Ikhodi yegatsha',acc_name:'Umnikazi we-akhawunti',acc_no:'Inombolo ye-akhawunti',finish:'Qeda',skip:'Yeqa okwamanje',
+ready_h:'Usulungile!',ready_p:'I-quote yakho yokuqala ithatha cishe umzuzu owodwa.',first_quote:'Yenza i-quote yami yokuqala',go_home:'Iya ekhaya',
+owe_you:'Amakhasimende akukweleta',unpaid_1:'I-invoice engu-1 engakakhokhelwa',unpaid_n:'Ama-invoice angu-{n} angakakhokhelwa',nobody_owes:'Akekho okukweletayo okwamanje.',st_late:'sekwedlule isikhathi',st_quotes:'ama-quote alindile',st_paid:'okukhokhiwe, izinsuku ezingu-30',
+sample_note:'Ubuka imisebenzi eyisibonelo kapulamba ongekho ngempela, ukuze uzame konke.',setup_own:'Misa ibhizinisi lami',new_inv:'+ I-invoice entsha',new_q:'+ I-quote entsha',
+pop_btn_h:'Ikhasimende lithumele i-POP?',pop_btn_s:'Yihlole bese ubhala inkokhelo',setup_card_h:'Faka imininingwane yakho yasebhange',setup_card_p:'Ivela kuyo yonke i-invoice, ukuze amakhasimende azi ukuthi akhokhe kuphi.',add_details:'Faka imininingwane yami',
+chase_h:'Landela lezi zinkokhelo',quotes_h:'Ama-quote alinde impendulo',due:'kufanele ngo-{d}',sent_on:'ithunyelwe ngo-{d}',x_of_y_paid:'{a} kokungu-{b} kukhokhiwe',
+send_inv:'Thumela i-invoice',remind_wa:'Khumbuza nge-WhatsApp',paid_full:'Ikhokhelwe yonke',open:'Vula',no_unpaid:'Awekho ama-invoice angakakhokhelwa. Kuhle!',client_yes:'Ikhasimende livumile',follow_up:'Landelela',no_quotes:'Awekho ama-quote alindile. Thepha Okusha ukuthumela.',
+s_accepted:'Kwamukelwe',s_expired:'Iphelelwe yisikhathi',s_waiting:'Kulindiwe',s_draft:'Okusalungiswa',s_paid:'Kukhokhiwe',s_notsent:'Akuthunyelwanga',s_part:'Kukhokhwe ingxenye',s_late1:'Kwedlule usuku olu-1',s_late:'Kwedlule izinsuku ezingu-{n}',s_today:'Kufanele namuhla',s_in1:'Kusele usuku olu-1',s_in:'Kusele izinsuku ezingu-{n}',
+docs_h:'Amaphepha akho',f_all:'Konke',f_q:'Ama-quote',f_i:'Ama-invoice',f_unpaid:'Okungakakhokhelwa',search:'Sesha ikhasimende noma inombolo',quote:'I-quote',invoice:'I-invoice',still_owed:'{a} kusakweletwa',nothing:'Akukabikho lutho lapha.',
+new_quote_t:'I-quote entsha',new_inv_t:'I-invoice entsha',edit_quote_t:'Hlela i-quote {n}',edit_inv_t:'Hlela i-invoice {n}',client_name:'Igama lekhasimende',client_ph:'isib. Sipho Dlamini',client_wa:'Inombolo ye-WhatsApp yekhasimende',date:'Usuku',valid_until:'Isebenza kuze kube',pay_due:'Inkokhelo kufanele ngo',
+work_h:'Umsebenzi uyini?',tap_add:'Thepha ukwengeza',tap_add_pick:'Thepha ukwengeza · khetha umsebenzi wakho ukuze uthole okwengeziwe',change_trade:'Shintsha umsebenzi',desc_ph:'Incazelo, isib. Shintsha i-element ye-geyser',description:'Incazelo',qty:'Isibalo',price_each:'Intengo ngayinye (R)',add_line:'+ Engeza umugqa',add_vat:'Engeza i-VAT (15%)',
+deposit_needed:'Idiphozithi edingekayo ngaphambi kokuqala umsebenzi',no_deposit:'Ayikho idiphozithi',upfront:'100% kuqala',subtotal:'Isamba esincane',vat:'I-VAT 15%',total:'Isamba',deposit_pct:'Idiphozithi ({p}%)',notes_lbl:'Amanothi ekhasimende (uma uthanda)',notes_ph:'isib. Kufaka iwaranti yezinyanga ezi-6 emsebenzini',cancel:'Khansela',save:'Londoloza',
+err_client:'Faka igama lekhasimende.',err_items:'Faka okungenani umugqa owodwa womsebenzi.',saved:'Kulondoloziwe',added:'Kwengeziwe: {x}',
+kind_quote:'I-QUOTE',kind_inv:'I-INVOICE',for_:'Kuya ku',bill_to:'Ikhokhwa ngu',due_lbl:'Kufanele',amount:'Inani',paid_on:'Kukhokhwe {d}',balance:'Okusele',deposit_n:'Idiphozithi {p}%',pay_to:'Khokhela ku:',acc:'Akh',branch_s:'Igatsha',ref:'Ref',stamp_paid:'KUKHOKHIWE',made_from:'Kwenziwe nge-quote {n}',
+send_wa:'Thumela nge-WhatsApp',resend_wa:'Phinda uthumele nge-WhatsApp',yes_make_inv:'Ikhasimende livumile → yenza i-invoice',rec_pay:'Bhala inkokhelo',paid_owed:'{a} kukhokhiwe · {b} kusakweletwa',nothing_paid:'Akukakhokhwa lutho',amount_r:'Inani (R)',deposit_btn:'Idiphozithi {a}',full_bal:'Konke okusele {a}',record:'Bhala inkokhelo',check_pop:'Hlola isithombe se-POP esikhundleni salokho',send_rem:'Thumela isikhumbuzo senkokhelo',payments_rcv:'Izinkokhelo ezitholiwe',edit:'Hlela',copy_new:'Kopisha njengokusha',delete:'Susa',see_msg:'Bona umyalezo we-WhatsApp',copy_msg:'Kopisha umyalezo',
+tap_del:'Thepha futhi ukususa',deleted:'Kususiwe',msg_copied:'Umyalezo ukopishiwe',hold_copy:'Cindezela ubambe umyalezo ukuze uwukopishe',err_amt:'Bhala inani olitholile.',recorded_full:'{n} ikhokhelwe yonke',recorded_part:'{a} kubhaliwe · {b} kusakweletwa',pay_removed:'Inkokhelo isusiwe',inv_created:'I-invoice {n} yenziwe. Yithumele uma umsebenzi usuqediwe.',no_number:'Ayikho inombolo elondoloziwe, khetha ingxoxo ku-WhatsApp',rem_opened:'Isikhumbuzo sivulwe ku-WhatsApp',marked_paid:'{a} kubhaliwe. {n} ikhokhelwe.',
+pop_h:'Hlola i-POP',pop_intro:'Khetha isithombe se-POP esithunyelwe yikhasimende, bese ubhala inkokhelo ku-invoice efanele.',choose_pop:'Khetha isithombe se-POP',amt_paid:'Inani elikhokhiwe (R)',date_paid:'Usuku lokukhokha',pop_ref:'I-reference ku-POP',which_inv:'Ingeyiphi i-invoice?',choose_inv:'Khetha i-invoice',owed_s:'{a} kukweletwa',
+no_match_h:'Ayikatholakali i-invoice efanayo',no_match_p:'Khetha i-invoice yale nkokhelo.',matched_by:'ifaniswe {h}',by_ref:'nge-reference',by_amt:'ngenani',m_full:'Lokhu kukhokha i-invoice yonke.',m_dep:'Lena yidiphozithi engu-{p}%. Kusazosala {a}.',m_part:'Inkokhelo eyingxenye. Kusazosala {a}.',m_over:'Lokhu kungu-{a} ngaphezu kuka-{b} okukweletwayo. Hlola inani.',m_dup:' Inkokhelo yaleli nani ngalolu suku isibhaliwe, ngakho le POP ingase iphindwe.',
+rec_this:'Bhala le nkokhelo',careful_b:'Hlola ne-app yakho yebhange.',careful:'I-POP iyisithombe nje, futhi ama-POP angamanga ajwayelekile. Qiniseka ukuthi imali isingene ngempela ku-akhawunti yakho ngaphambi kokuqala umsebenzi noma unikeze izimpahla.',
+pop_type:'Bhala inani ne-reference ku-POP ngezansi.',pop_reading:'Ifunda i-POP…',pop_notpop:'Lokhu akubukeki njenge-POP. Bhala imininingwane wena uma kuyi-POP.',pop_read:'Kufundwe {a}{from}. Hlola imininingwane ngezansi.',pop_from:' kusuka ku-{p}',pop_noamt:'alikho inani',pop_rate:'Kunokuhlola okuningi manje. Bhala imininingwane ngezansi.',pop_fail:'Akukwazanga ukuyifunda ngokuzenzakalela. Bhala inani ne-reference ngezansi.',err_choose_inv:'Khetha ukuthi le nkokhelo ingeyiphi i-invoice.',err_pop_amt:'Bhala inani elikhona ku-POP.',
+biz_h:'Ibhizinisi lakho',biz_note:'Lokhu kuvela kuyo yonke i-quote ne-invoice. Kulondolozwa njengoba ubhala.',lang_app:'Ulimi lwe-app',lang_msg:'Imiyalezo eya kumakhasimende ngolimi',same_app:'Olufanayo nolwe-app',phone:'Ucingo',email:'I-imeyili',addr:'Ikheli',vat_no:'Inombolo ye-VAT (yishiye ingenalutho uma ungabhalisiwe)',
+trade:'Umsebenzi wakho',choose_trade:'Khetha umsebenzi wakho',not_listed_opt:'Umsebenzi wami awukho (wubhale)',trade_note:'Umsebenzi wakho ukunika imigqa yemisebenzi esilungile uma wenza i-quote. Izintengo ozibhalayo ziyakhunjulwa.',
+own_h:'Izinto zakho zomsebenzi',own_note:'Engeza imisebenzi oyenza kakhulu, nentengo yakho ejwayelekile. Ivela njengezinkinobho zokwengeza ngokushesha.',job_ph:'Umsebenzi, isib. Ukulungisa iphampu ye-borehole',price_ph:'Intengo (R)',add:'Engeza',no_own:'Awukabi nazo izinto zakho.',err_job:'Bhala igama lomsebenzi kuqala.',removed:'Kususiwe: {x}',
+bank_h:'Imininingwane yasebhange yokukhokha',usual_dep:'Idiphozithi ovame ukuyicela',terms:'Imigomo yokukhokha (iphrintwa kuwo wonke amaphepha)',
+backup_h:'I-backup',backup_note:'Okwamanje imisebenzi yakho ilondolozwe kule foni kuphela. Kopisha ikhodi ye-backup bese uyinamathisela ku-WhatsApp “Message yourself” ukuze iphephe. Ungayibuyisela kunoma iyiphi ifoni.',copy_backup:'Kopisha ikhodi ye-backup',restore_h:'Buyisela ngekhodi ye-backup',restore_ph:'Namathisela ikhodi yakho ye-backup lapha',restore:'Buyisela',start_over:'Qala phansi',clear_all:'Sula yonke imisebenzi uqale kabusha',
+clear_confirm:'Thepha futhi: lokhu kusula yonke imisebenzi',cleared:'Kusuliwe. Faka imininingwane yakho ukuqala.',backup_copied:'Ikhodi ye-backup ikopishiwe. Yinamathisele ku-WhatsApp “Message yourself”.',hold_code:'Cindezela ubambe ikhodi ukuze uyikopishe',bad_backup:'Lokhu akubukeki njengekhodi ye-backup ye-EasyPaid. Kopisha yonke ikhodi uzame futhi.',restore_confirm:'Thepha futhi ukushintsha idatha yale foni (imisebenzi engu-{n})',restored:'Kubuyiselwe imisebenzi engu-{n}',
+m_intro_q:'Sawubona {name}, nansi i-quote yakho evela ku-{biz}.',m_intro_i:'Sawubona {name}, nansi i-invoice yakho evela ku-{biz}.',m_date:'Usuku',m_sub:'Isamba esincane',m_vat:'I-VAT 15%',m_total:'Isamba',
+m_valid:'Le quote isebenza kuze kube ngu-{d}.',m_dep_q:' Kudingeka idiphozithi engu-{p}% ka-*{a}* ukuze sibhukhe umsebenzi.',m_accept:' Phendula ngo-*YEBO* ukuvuma, sizokubhukha.',
+m_paid_so_far:'Okukhokhiwe kuze kube manje: {a}',m_bal_due:'*Okusele okufanele kukhokhwe: {a}*',m_pay_bal_by:'Sicela ukhokhe okusele ngo-{d}.',m_dep_now:'*Idiphozithi efanele manje: {a}* ({p}%)',m_bal_by:'Okusele okungu-{a} kufanele ngo-{d}.',m_pay_by:'Sicela ukhokhe ngo-{d}.',
+m_bank_h:'*Imininingwane yasebhange*',m_bank:'Ibhange',m_holder:'Umnikazi we-akhawunti',m_accno:'Inombolo ye-akhawunti',m_branch:'Ikhodi yegatsha',m_ref:'I-reference',m_thanks:'Siyabonga!',
+m_rem:'Sawubona {name}, isikhumbuzo esinobungane esivela ku-{biz} mayelana ne-invoice {n} ka-*{a}*. {when}',m_rem_part:'Sawubona {name}, siyabonga ngo-{p} osukukhokhile ku-invoice {n}. Okusele okungu-*{a}* kusakweletwa. {when}',w_was:'Bekufanele kukhokhwe ngo-{d}.',w_today:'Kufanele kukhokhwe namuhla.',w_is:'Kufanele kukhokhwe ngo-{d}.',
+m_rem_dep:'Sawubona {name}, isikhumbuzo esinobungane esivela ku-{biz}: idiphozithi ka-*{a}* ye-invoice {n} iyadingeka ngaphambi kokuthi siqale umsebenzi.',m_already:'Uma usukhokhile, siyabonga, futhi sicela uthumele i-POP.',m_follow:'Sawubona {name}, bengicela ukubuza ukuthi ube nethuba yini lokubheka i-quote {n} ka-{a}? Ngizojabula ukuphendula noma yimiphi imibuzo.'
+},
+af:{
+pdf_btn:'Deel as PDF',pdf_rep:'Deel verslag as PDF',pdf_making:'Maak die PDF…',pdf_fail:'Kon nie die PDF maak nie. Kontroleer jou internet en probeer weer.',pdf_saved:'PDF in jou Downloads gestoor',pdf_here:'PDF’s werk in die weergawe op jou foon (jou webwerf-skakel), nie binne Claude nie.',made_with:'Gemaak met EasyPaid',status_h:'Status',client_h:'Kliënt',inv_h:'Faktuur',
+rep_btn_h:'Weeklikse en maandelikse verslag',rep_btn_s:'Werk gedoen, geld ontvang, en wie jou nog skuld',rep_h:'Verslag',p_week:'Hierdie week',p_lweek:'Verlede week',p_month:'Hierdie maand',p_lmonth:'Verlede maand',p_year:'Hierdie jaar',r_range:'{a} tot {b}',r_invoiced:'Gefaktureer',r_received:'Geld ontvang',r_jobs:'Werke gefaktureer',r_quotes:'Kwotasies gestuur',r_accepted:'{n} aanvaar',r_owed_h:'Wie jou nog skuld',r_owed_note:'Alle onbetaalde fakture, die mees agterstallige eerste.',r_total_owed:'Totaal nog verskuldig: {a}',r_overdue:'Agterstallig: {a}',r_paid_h:'Betalings ontvang in hierdie tydperk',r_none_paid:'Geen betalings in hierdie tydperk nie.',r_none_owed:'Niemand skuld jou iets nie. Lekker!',r_share:'Stuur verslag op WhatsApp',r_copy:'Kopieer verslag',r_copied:'Verslag gekopieer',r_title:'{biz}-verslag: {p}',
+pn_lbl:'Privaat notas (net jy sien dit)',pn_ph:'bv. Bring 15mm-koppelstukke. Hekkode 1234. Materiaal het my R1 200 gekos.',pn_h:'Privaat notas',
+fb_h:'Toets jy EasyPaid? Sê vir ons wat jy dink.',fb_btn:'Stuur terugvoer op WhatsApp',fb_msg:'Hallo! My terugvoer oor die EasyPaid-app:\n',
+tagline:'Kwotasies en fakture',back:'← Terug',nav_home:'Tuis',nav_docs:'Dokumente',nav_new:'Nuut',nav_biz:'Besigheid',
+welcome_h:'Kry vinniger betaal.',welcome_1:'Kwotasies en fakture in ’n minuut',welcome_2:'Stuur dit op WhatsApp',welcome_3:'Sien wie jou nog skuld',
+setup_btn:'Stel my besigheid op',try_sample:'Kyk eers rond met voorbeeldwerk',step1:'Stap 1 van 3',step2:'Stap 2 van 3',step3:'Stap 3 van 3',
+s1_h:'Jou besigheid',biz_name:'Besigheidsnaam',biz_ph:'bv. Mokoena Loodgieters',your_phone:'Jou telefoonnommer',err_name:'Tik jou besigheidsnaam in.',next:'Volgende',
+s2_h:'Watter werk doen jy?',not_listed:'My ambag is nie op die lys nie',type_trade:'Tik jou ambag in',job_trade_ph:'bv. Boorgatboor',err_trade:'Tik op jou ambag, of kies “My ambag is nie op die lys nie”.',err_trade2:'Tik jou ambag in.',
+s3_h:'Waar moet kliënte jou betaal?',s3_note:'Dit verskyn op jou fakture sodat kliënte per EFT kan betaal.',bank:'Bank',choose_bank:'Kies jou bank',other_bank:'Ander bank',branch_auto:'Takkode {c} (universeel) word vir jou bygevoeg.',branch:'Takkode',acc_name:'Rekeninghouer',acc_no:'Rekeningnommer',finish:'Klaar',skip:'Slaan vir eers oor',
+ready_h:'Jy is gereed!',ready_p:'Jou eerste kwotasie neem omtrent ’n minuut.',first_quote:'Maak my eerste kwotasie',go_home:'Gaan na die tuisskerm',
+owe_you:'Kliënte skuld jou',unpaid_1:'1 onbetaalde faktuur',unpaid_n:'{n} onbetaalde fakture',nobody_owes:'Niemand skuld jou nou iets nie.',st_late:'agterstallig',st_quotes:'kwotasies wag',st_paid:'betaal, laaste 30 dae',
+sample_note:'Jy kyk na voorbeeldwerk van ’n denkbeeldige loodgieter, sodat jy alles kan uitprobeer.',setup_own:'Stel my eie besigheid op',new_inv:'+ Nuwe faktuur',new_q:'+ Nuwe kwotasie',
+pop_btn_h:'Het ’n kliënt ’n POP gestuur?',pop_btn_s:'Kontroleer dit en teken die betaling aan',setup_card_h:'Voeg jou bankbesonderhede by',setup_card_p:'Dit verskyn op elke faktuur sodat kliënte weet waar om te betaal.',add_details:'Voeg my besonderhede by',
+chase_h:'Volg hierdie betalings op',quotes_h:'Kwotasies wat op ’n antwoord wag',due:'betaalbaar {d}',sent_on:'gestuur {d}',x_of_y_paid:'{a} van {b} betaal',
+send_inv:'Stuur faktuur',remind_wa:'Herinner op WhatsApp',paid_full:'Ten volle betaal',open:'Maak oop',no_unpaid:'Geen onbetaalde fakture nie. Lekker!',client_yes:'Kliënt het ja gesê',follow_up:'Volg op',no_quotes:'Geen kwotasies wag nie. Tik Nuut om een te stuur.',
+s_accepted:'Aanvaar',s_expired:'Verval',s_waiting:'Wag',s_draft:'Konsep',s_paid:'Betaal',s_notsent:'Nie gestuur nie',s_part:'Deels betaal',s_late1:'1 dag laat',s_late:'{n} dae laat',s_today:'Vandag betaalbaar',s_in1:'Betaalbaar oor 1 dag',s_in:'Betaalbaar oor {n} dae',
+docs_h:'Jou dokumente',f_all:'Alles',f_q:'Kwotasies',f_i:'Fakture',f_unpaid:'Onbetaal',search:'Soek kliënt of nommer',quote:'Kwotasie',invoice:'Faktuur',still_owed:'{a} nog verskuldig',nothing:'Nog niks hier nie.',
+new_quote_t:'Nuwe kwotasie',new_inv_t:'Nuwe faktuur',edit_quote_t:'Wysig kwotasie {n}',edit_inv_t:'Wysig faktuur {n}',client_name:'Kliënt se naam',client_ph:'bv. Sipho Dlamini',client_wa:'Kliënt se WhatsApp-nommer',date:'Datum',valid_until:'Geldig tot',pay_due:'Betaalbaar teen',
+work_h:'Wat is die werk?',tap_add:'Tik om by te voeg',tap_add_pick:'Tik om by te voeg · kies jou ambag vir meer',change_trade:'Verander ambag',desc_ph:'Beskrywing, bv. Vervang geiser-element',description:'Beskrywing',qty:'Hoev.',price_each:'Prys elk (R)',add_line:'+ Voeg ’n lyn by',add_vat:'Voeg BTW by (15%)',
+deposit_needed:'Deposito nodig voor die werk begin',no_deposit:'Geen deposito',upfront:'100% vooruit',subtotal:'Subtotaal',vat:'BTW 15%',total:'Totaal',deposit_pct:'Deposito ({p}%)',notes_lbl:'Notas vir die kliënt (opsioneel)',notes_ph:'bv. Sluit 6 maande waarborg op arbeid in',cancel:'Kanselleer',save:'Stoor',
+err_client:'Voeg die kliënt se naam by.',err_items:'Voeg ten minste een lyn werk by.',saved:'Gestoor',added:'Bygevoeg: {x}',
+kind_quote:'KWOTASIE',kind_inv:'FAKTUUR',for_:'Vir',bill_to:'Faktuur aan',due_lbl:'Betaalbaar',amount:'Bedrag',paid_on:'Betaal {d}',balance:'Saldo',deposit_n:'Deposito {p}%',pay_to:'Betaal aan:',acc:'Rek',branch_s:'Tak',ref:'Verw',stamp_paid:'BETAAL',made_from:'Gemaak van kwotasie {n}',
+send_wa:'Stuur op WhatsApp',resend_wa:'Stuur weer op WhatsApp',yes_make_inv:'Kliënt het ja gesê → maak faktuur',rec_pay:'Teken ’n betaling aan',paid_owed:'{a} betaal · {b} nog verskuldig',nothing_paid:'Nog niks betaal nie',amount_r:'Bedrag (R)',deposit_btn:'Deposito {a}',full_bal:'Volle saldo {a}',record:'Teken betaling aan',check_pop:'Kontroleer eerder ’n POP-skermskoot',send_rem:'Stuur betalingsherinnering',payments_rcv:'Betalings ontvang',edit:'Wysig',copy_new:'Kopieer as nuut',delete:'Skrap',see_msg:'Sien die WhatsApp-boodskap',copy_msg:'Kopieer boodskap',
+tap_del:'Tik weer om te skrap',deleted:'Geskrap',msg_copied:'Boodskap gekopieer',hold_copy:'Druk en hou die boodskap om dit te kopieer',err_amt:'Tik die bedrag in wat jy ontvang het.',recorded_full:'{n} is ten volle betaal',recorded_part:'{a} aangeteken · {b} nog verskuldig',pay_removed:'Betaling verwyder',inv_created:'Faktuur {n} geskep. Stuur dit wanneer die werk klaar is.',no_number:'Geen nommer gestoor nie, kies dus die klets in WhatsApp',rem_opened:'Herinnering in WhatsApp oopgemaak',marked_paid:'{a} aangeteken. {n} is betaal.',
+pop_h:'Kontroleer ’n POP',pop_intro:'Kies die betaalbewys-skermskoot wat jou kliënt gestuur het, en teken die betaling teen die regte faktuur aan.',choose_pop:'Kies POP-skermskoot',amt_paid:'Bedrag betaal (R)',date_paid:'Datum betaal',pop_ref:'Verwysing op die POP',which_inv:'Vir watter faktuur is dit?',choose_inv:'Kies ’n faktuur',owed_s:'{a} verskuldig',
+no_match_h:'Nog geen faktuur gevind nie',no_match_p:'Kies die faktuur waarvoor hierdie betaling is.',matched_by:'gevind {h}',by_ref:'deur die verwysing',by_amt:'deur die bedrag',m_full:'Dit betaal die faktuur ten volle.',m_dep:'Dit is die {p}%-deposito. {a} sal nog verskuldig wees.',m_part:'Deelbetaling. {a} sal nog verskuldig wees.',m_over:'Dit is {a} meer as die {b} wat verskuldig is. Kontroleer die bedrag.',m_dup:' ’n Betaling van hierdie bedrag op hierdie datum is reeds aangeteken, dus kan hierdie POP ’n duplikaat wees.',
+rec_this:'Teken hierdie betaling aan',careful_b:'Kontroleer ook jou bank-app.',careful:'’n POP is net ’n prent, en vals POP’s is algemeen. Maak seker die geld is werklik in jou rekening voordat jy met werk begin of goedere oorhandig.',
+pop_type:'Tik die bedrag en verwysing van die POP hieronder in.',pop_reading:'Lees die POP…',pop_notpop:'Dit lyk nie soos ’n betaalbewys nie. Tik self die besonderhede in as dit een is.',pop_read:'{a} gelees{from}. Kontroleer die besonderhede hieronder.',pop_from:' van {p}',pop_noamt:'geen bedrag',pop_rate:'Te veel kontroles nou. Tik die besonderhede hieronder in.',pop_fail:'Kon dit nie outomaties lees nie. Tik die bedrag en verwysing hieronder in.',err_choose_inv:'Kies vir watter faktuur hierdie betaling is.',err_pop_amt:'Tik die bedrag op die POP in.',
+biz_h:'Jou besigheid',biz_note:'Dit verskyn op elke kwotasie en faktuur. Dit stoor terwyl jy tik.',lang_app:'App-taal',lang_msg:'Boodskappe aan kliënte in',same_app:'Dieselfde as die app',phone:'Telefoon',email:'E-pos',addr:'Adres',vat_no:'BTW-nommer (los leeg as jy nie geregistreer is nie)',
+trade:'Jou ambag',choose_trade:'Kies jou ambag',not_listed_opt:'My ambag is nie op die lys nie (tik dit in)',trade_note:'Jou ambag gee jou klaargemaakte werkslyne wanneer jy ’n kwotasie maak. Pryse wat jy intik, word onthou.',
+own_h:'Jou eie werkitems',own_note:'Voeg die werk by wat jy die meeste doen, met jou gewone prys. Dit verskyn as vinnige knoppies op elke kwotasie en faktuur.',job_ph:'Werk, bv. Boorgatpomp-herstel',price_ph:'Prys (R)',add:'Voeg by',no_own:'Nog geen eie items nie.',err_job:'Tik eers die werk se naam in.',removed:'Verwyder: {x}',
+bank_h:'Bankbesonderhede vir betaling',usual_dep:'Gewone deposito wat jy vra',terms:'Betalingsvoorwaardes (op elke dokument gedruk)',
+backup_h:'Rugsteun',backup_note:'Vir nou word jou werk net op hierdie foon gestoor. Kopieer ’n rugsteunkode en plak dit in WhatsApp “Message yourself” om dit veilig te hou. Jy kan dit op enige foon herstel.',copy_backup:'Kopieer rugsteunkode',restore_h:'Herstel van ’n rugsteunkode',restore_ph:'Plak jou rugsteunkode hier',restore:'Herstel',start_over:'Begin oor',clear_all:'Vee alle werk uit en begin van voor af',
+clear_confirm:'Tik weer: dit vee alle werk uit',cleared:'Alles skoon. Voeg jou besonderhede by om te begin.',backup_copied:'Rugsteunkode gekopieer. Plak dit in WhatsApp “Message yourself”.',hold_code:'Druk en hou die kode om dit te kopieer',bad_backup:'Dit lyk nie soos ’n EasyPaid-rugsteunkode nie. Kopieer die hele kode en probeer weer.',restore_confirm:'Tik weer om hierdie foon se data te vervang ({n} werke)',restored:'{n} werke herstel',
+m_intro_q:'Hallo {name}, hier is jou kwotasie van {biz}.',m_intro_i:'Hallo {name}, hier is jou faktuur van {biz}.',m_date:'Datum',m_sub:'Subtotaal',m_vat:'BTW 15%',m_total:'Totaal',
+m_valid:'Hierdie kwotasie is geldig tot {d}.',m_dep_q:' ’n Deposito van {p}% (*{a}*) is nodig om die werk te bespreek.',m_accept:' Antwoord *JA* om te aanvaar, dan bespreek ons jou.',
+m_paid_so_far:'Reeds betaal: {a}',m_bal_due:'*Saldo verskuldig: {a}*',m_pay_bal_by:'Betaal asseblief die saldo teen {d}.',m_dep_now:'*Deposito nou betaalbaar: {a}* ({p}%)',m_bal_by:'Saldo van {a} betaalbaar teen {d}.',m_pay_by:'Betaal asseblief teen {d}.',
+m_bank_h:'*Bankbesonderhede*',m_bank:'Bank',m_holder:'Rekeninghouer',m_accno:'Rekeningnommer',m_branch:'Takkode',m_ref:'Verwysing',m_thanks:'Dankie!',
+m_rem:'Hallo {name}, ’n vriendelike herinnering van {biz} oor faktuur {n} vir *{a}*. {when}',m_rem_part:'Hallo {name}, dankie vir die {p} wat reeds op faktuur {n} betaal is. Die saldo van *{a}* is nog verskuldig. {when}',w_was:'Dit was op {d} betaalbaar.',w_today:'Dit is vandag betaalbaar.',w_is:'Dit is op {d} betaalbaar.',
+m_rem_dep:'Hallo {name}, ’n vriendelike herinnering van {biz}: die deposito van *{a}* vir faktuur {n} is nodig voordat ons met die werk kan begin.',m_already:'As jy reeds betaal het, dankie, en stuur asseblief die POP.',m_follow:'Hallo {name}, ek wou net hoor of jy kans gehad het om na kwotasie {n} vir {a} te kyk? Ek beantwoord graag enige vrae.'
+},
+xh:{
+pdf_btn:'Thumela njenge-PDF',pdf_rep:'Thumela ingxelo njenge-PDF',pdf_making:'Kwenziwa i-PDF…',pdf_fail:'Ayikwazanga ukwenza i-PDF. Jonga i-intanethi uze uzame kwakhona.',pdf_saved:'I-PDF igcinwe kwi-Downloads',pdf_here:'Ii-PDF zisebenza kwinguqulelo esefowunini yakho (ilinki yewebhusayithi), hayi ngaphakathi kwe-Claude.',made_with:'Yenziwe nge-EasyPaid',status_h:'Imeko',client_h:'Umthengi',inv_h:'I-invoice',
+rep_btn_h:'Ingxelo yeveki neyenyanga',rep_btn_s:'Imisebenzi eyenziweyo, imali engenileyo, nabasakutyalayo',rep_h:'Ingxelo',p_week:'Le veki',p_lweek:'Iveki ephelileyo',p_month:'Le nyanga',p_lmonth:'Inyanga ephelileyo',p_year:'Lo nyaka',r_range:'{a} ukuya ku-{b}',r_invoiced:'Okufakwe kwii-invoice',r_received:'Imali efunyenweyo',r_jobs:'Imisebenzi eneii-invoice',r_quotes:'Ii-quote ezithunyelweyo',r_accepted:'ezi-{n} zamkelwe',r_owed_h:'Abasakutyalayo',r_owed_note:'Zonke ii-invoice ezingahlawulwanga, kuqala ezo zidlulileyo kakhulu.',r_total_owed:'Isixa esisatyalwayo: {a}',r_overdue:'Esiphelelwe lixesha: {a}',r_paid_h:'Iintlawulo ezifunyenweyo kweli xesha',r_none_paid:'Akukho ntlawulo kweli xesha.',r_none_owed:'Akukho mntu ukutyalayo. Kumnandi!',r_share:'Thumela ingxelo nge-WhatsApp',r_copy:'Kopa ingxelo',r_copied:'Ingxelo ikhutshelwe',r_title:'Ingxelo ye-{biz}: {p}',
+pn_lbl:'Amanqaku akho afihlakeleyo (nguwe kuphela owabonayo)',pn_ph:'umz. Zisa ii-fittings ze-15mm. Ikhowudi yesango 1234.',pn_h:'Amanqaku afihlakeleyo',
+fb_h:'Uvavanya i-EasyPaid? Sixelele ukuba ucinga ntoni.',fb_btn:'Thumela uluvo nge-WhatsApp',fb_msg:'Molo! Uluvo lwam nge-app ye-EasyPaid:\n',
+tagline:'Ii-quote nee-invoice',back:'← Buyela umva',nav_home:'Ekhaya',nav_docs:'Amaxwebhu',nav_new:'Entsha',nav_biz:'Ishishini',
+welcome_h:'Hlawulwa ngokukhawuleza.',welcome_1:'Ii-quote nee-invoice ngomzuzu omnye',welcome_2:'Zithumele nge-WhatsApp',welcome_3:'Bona ukuba ngubani osakutyalayo',
+setup_btn:'Seta ishishini lam',try_sample:'Qala ujonge imisebenzi yemizekelo',step1:'Inyathelo 1 kwa-3',step2:'Inyathelo 2 kwa-3',step3:'Inyathelo 3 kwa-3',
+s1_h:'Ishishini lakho',biz_name:'Igama leshishini',biz_ph:'umz. Mokoena Plumbing',your_phone:'Inombolo yakho yefowuni',err_name:'Bhala igama leshishini lakho.',next:'Okulandelayo',
+s2_h:'Wenza wuphi umsebenzi?',not_listed:'Umsebenzi wam awukho kuluhlu',type_trade:'Bhala umsebenzi wakho',job_trade_ph:'umz. Ukumba ii-borehole',err_trade:'Cofa umsebenzi wakho, okanye ukhethe “Umsebenzi wam awukho kuluhlu”.',err_trade2:'Bhala umsebenzi wakho.',
+s3_h:'Abathengi bakuhlawule phi?',s3_note:'Oku kuvela kwii-invoice zakho ukuze abathengi bahlawule nge-EFT.',bank:'Ibhanki',choose_bank:'Khetha ibhanki yakho',other_bank:'Enye ibhanki',branch_auto:'Ikhowudi yesebe {c} (universal) iya kufakwa kuwe.',branch:'Ikhowudi yesebe',acc_name:'Umnini we-akhawunti',acc_no:'Inombolo ye-akhawunti',finish:'Gqiba',skip:'Tsiba okwangoku',
+ready_h:'Ukulungele!',ready_p:'I-quote yakho yokuqala ithatha malunga nomzuzu omnye.',first_quote:'Yenza i-quote yam yokuqala',go_home:'Yiya ekhaya',
+owe_you:'Abathengi bakutyala',unpaid_1:'I-invoice e-1 engahlawulwanga',unpaid_n:'Ii-invoice ezi-{n} ezingahlawulwanga',nobody_owes:'Akukho mntu ukutyalayo okwangoku.',st_late:'ziphelelwe lixesha',st_quotes:'ii-quote ezilindileyo',st_paid:'ezihlawulweyo, iintsuku ezingama-30',
+sample_note:'Ujonge imisebenzi yemizekelo yeplambhari engekhoyo ngokwenene, ukuze uzame yonke into.',setup_own:'Seta ishishini lam',new_inv:'+ I-invoice entsha',new_q:'+ I-quote entsha',
+pop_btn_h:'Umthengi uthumele i-POP?',pop_btn_s:'Yijonge uze ubhale intlawulo',setup_card_h:'Faka iinkcukacha zakho zebhanki',setup_card_p:'Zivela kuyo yonke i-invoice, ukuze abathengi bazi apho bahlawula khona.',add_details:'Faka iinkcukacha zam',
+chase_h:'Landela ezi ntlawulo',quotes_h:'Ii-quote ezilinde impendulo',due:'ifuneka ngo-{d}',sent_on:'ithunyelwe ngo-{d}',x_of_y_paid:'{a} kwi-{b} kuhlawulwe',
+send_inv:'Thumela i-invoice',remind_wa:'Khumbuza nge-WhatsApp',paid_full:'Ihlawulwe yonke',open:'Vula',no_unpaid:'Azikho ii-invoice ezingahlawulwanga. Kumnandi!',client_yes:'Umthengi uvumile',follow_up:'Landela',no_quotes:'Azikho ii-quote ezilindileyo. Cofa Entsha ukuthumela.',
+s_accepted:'Yamkelwe',s_expired:'Iphelelwe lixesha',s_waiting:'Ilindile',s_draft:'Uyilo',s_paid:'Ihlawulwe',s_notsent:'Ayithunyelwanga',s_part:'Ihlawulwe inxenye',s_late1:'Idlule ngosuku olu-1',s_late:'Idlule ngeentsuku ezi-{n}',s_today:'Ifuneka namhlanje',s_in1:'Kusele usuku olu-1',s_in:'Kusele iintsuku ezi-{n}',
+docs_h:'Amaxwebhu akho',f_all:'Konke',f_q:'Ii-quote',f_i:'Ii-invoice',f_unpaid:'Ezingahlawulwanga',search:'Khangela umthengi okanye inombolo',quote:'I-quote',invoice:'I-invoice',still_owed:'{a} kusatyalwa',nothing:'Akukabikho nto apha.',
+new_quote_t:'I-quote entsha',new_inv_t:'I-invoice entsha',edit_quote_t:'Hlela i-quote {n}',edit_inv_t:'Hlela i-invoice {n}',client_name:'Igama lomthengi',client_ph:'umz. Sipho Dlamini',client_wa:'Inombolo ye-WhatsApp yomthengi',date:'Umhla',valid_until:'Isebenza de kube',pay_due:'Intlawulo ifuneka ngo',
+work_h:'Ngowuphi umsebenzi?',tap_add:'Cofa ukongeza',tap_add_pick:'Cofa ukongeza · khetha umsebenzi wakho ukuze ufumane ngaphezulu',change_trade:'Tshintsha umsebenzi',desc_ph:'Inkcazelo, umz. Tshintsha i-element ye-geyser',description:'Inkcazelo',qty:'Inani',price_each:'Ixabiso nganye (R)',add_line:'+ Yongeza umgca',add_vat:'Yongeza i-VAT (15%)',
+deposit_needed:'Idiphozithi efunekayo phambi kokuqala umsebenzi',no_deposit:'Akukho diphozithi',upfront:'100% kwangaphambili',subtotal:'Isixa esincinci',vat:'I-VAT 15%',total:'Isixa',deposit_pct:'Idiphozithi ({p}%)',notes_lbl:'Amanqaku omthengi (ukuba uyathanda)',notes_ph:'umz. Kubandakanya iwaranti yeenyanga ezi-6 emsebenzini',cancel:'Rhoxisa',save:'Gcina',
+err_client:'Faka igama lomthengi.',err_items:'Faka ubuncinane umgca omnye womsebenzi.',saved:'Igciniwe',added:'Kongeziwe: {x}',
+kind_quote:'I-QUOTE',kind_inv:'I-INVOICE',for_:'Ka',bill_to:'Ihlawulwa ngu',due_lbl:'Ifuneka',amount:'Isixa',paid_on:'Kuhlawulwe {d}',balance:'Intsalela',deposit_n:'Idiphozithi {p}%',pay_to:'Hlawula ku:',acc:'Akh',branch_s:'Isebe',ref:'Ref',stamp_paid:'IHLAWULWE',made_from:'Yenziwe kwi-quote {n}',
+send_wa:'Thumela nge-WhatsApp',resend_wa:'Phinda uthumele nge-WhatsApp',yes_make_inv:'Umthengi uvumile → yenza i-invoice',rec_pay:'Bhala intlawulo',paid_owed:'{a} kuhlawulwe · {b} kusatyalwa',nothing_paid:'Akukahlawulwa nto',amount_r:'Isixa (R)',deposit_btn:'Idiphozithi {a}',full_bal:'Intsalela yonke {a}',record:'Bhala intlawulo',check_pop:'Jonga umfanekiso we-POP endaweni yoko',send_rem:'Thumela isikhumbuzo sentlawulo',payments_rcv:'Iintlawulo ezifunyenweyo',edit:'Hlela',copy_new:'Kopa njengentsha',delete:'Cima',see_msg:'Bona umyalezo we-WhatsApp',copy_msg:'Kopa umyalezo',
+tap_del:'Cofa kwakhona ukucima',deleted:'Icinyiwe',msg_copied:'Umyalezo ukhutshelwe',hold_copy:'Cinezela ubambe umyalezo ukuze uwukope',err_amt:'Bhala isixa osifumeneyo.',recorded_full:'{n} ihlawulwe yonke',recorded_part:'{a} kubhaliwe · {b} kusatyalwa',pay_removed:'Intlawulo isusiwe',inv_created:'I-invoice {n} yenziwe. Yithumele xa umsebenzi ugqityiwe.',no_number:'Akukho nombolo igciniweyo, khetha incoko kwi-WhatsApp',rem_opened:'Isikhumbuzo sivulwe kwi-WhatsApp',marked_paid:'{a} kubhaliwe. {n} ihlawulwe.',
+pop_h:'Jonga i-POP',pop_intro:'Khetha umfanekiso we-POP othunyelwe ngumthengi, uze ubhale intlawulo kwi-invoice efanelekileyo.',choose_pop:'Khetha umfanekiso we-POP',amt_paid:'Isixa esihlawulweyo (R)',date_paid:'Umhla wentlawulo',pop_ref:'I-reference kwi-POP',which_inv:'Yeyeyiphi i-invoice?',choose_inv:'Khetha i-invoice',owed_s:'{a} kutyalwa',
+no_match_h:'Akukafunyanwa i-invoice ehambelanayo',no_match_p:'Khetha i-invoice yale ntlawulo.',matched_by:'ifaniswe {h}',by_ref:'nge-reference',by_amt:'ngesixa',m_full:'Oku kuhlawula i-invoice yonke.',m_dep:'Le yidiphozithi ye-{p}%. Kusaza kusele {a}.',m_part:'Intlawulo eyinxenye. Kusaza kusele {a}.',m_over:'Oku kungaphezulu ngo-{a} kwi-{b} etyalwayo. Jonga isixa.',m_dup:' Intlawulo yesi sixa ngalo mhla sele ibhaliwe, ngoko le POP isenokuba iphindiwe.',
+rec_this:'Bhala le ntlawulo',careful_b:'Jonga ne-app yakho yebhanki.',careful:'I-POP ingumfanekiso nje, kwaye ii-POP zobuxoki zixhaphakile. Qinisekisa ukuba imali ingenile ngokwenene kwi-akhawunti yakho phambi kokuba uqale umsebenzi okanye unikezele ngempahla.',
+pop_type:'Bhala isixa ne-reference ezikwi-POP ngezantsi.',pop_reading:'Ifunda i-POP…',pop_notpop:'Oku akubonakali njenge-POP. Bhala iinkcukacha ngokwakho ukuba yi-POP.',pop_read:'Kufundwe {a}{from}. Jonga iinkcukacha ngezantsi.',pop_from:' ukusuka ku-{p}',pop_noamt:'akukho sixa',pop_rate:'Kukho ukujonga okuninzi ngoku. Bhala iinkcukacha ngezantsi.',pop_fail:'Ayikwazanga ukuyifunda ngokuzenzekelayo. Bhala isixa ne-reference ngezantsi.',err_choose_inv:'Khetha ukuba le ntlawulo yeyeyiphi i-invoice.',err_pop_amt:'Bhala isixa esikwi-POP.',
+biz_h:'Ishishini lakho',biz_note:'Oku kuvela kuyo yonke i-quote ne-invoice. Kugcinwa njengoko ubhala.',lang_app:'Ulwimi lwe-app',lang_msg:'Imiyalezo eya kubathengi ngolwimi',same_app:'Olufanayo nolwe-app',phone:'Ifowuni',email:'I-imeyile',addr:'Idilesi',vat_no:'Inombolo ye-VAT (yishiye ingenanto ukuba awubhaliswanga)',
+trade:'Umsebenzi wakho',choose_trade:'Khetha umsebenzi wakho',not_listed_opt:'Umsebenzi wam awukho (wubhale)',trade_note:'Umsebenzi wakho ukunika imigca yemisebenzi esele ilungile xa usenza i-quote. Amaxabiso owabhalayo ayakhunjulwa.',
+own_h:'Izinto zakho zomsebenzi',own_note:'Yongeza imisebenzi oyenza kakhulu, nexabiso lakho eliqhelekileyo. Ivela njengamaqhosha okongeza ngokukhawuleza.',job_ph:'Umsebenzi, umz. Ukulungisa impompo ye-borehole',price_ph:'Ixabiso (R)',add:'Yongeza',no_own:'Akukabikho zinto zakho.',err_job:'Bhala igama lomsebenzi kuqala.',removed:'Kususiwe: {x}',
+bank_h:'Iinkcukacha zebhanki zokuhlawula',usual_dep:'Idiphozithi oqhele ukuyicela',terms:'Imiqathango yokuhlawula (ishicilelwa kuwo onke amaxwebhu)',
+backup_h:'I-backup',backup_note:'Okwangoku imisebenzi yakho igcinwe kule fowuni kuphela. Kopa ikhowudi ye-backup uze uyincamathisele kwi-WhatsApp “Message yourself” ukuze ikhuseleke. Ungayibuyisela kuyo nayiphi na ifowuni.',copy_backup:'Kopa ikhowudi ye-backup',restore_h:'Buyisela ngekhowudi ye-backup',restore_ph:'Ncamathisela ikhowudi yakho ye-backup apha',restore:'Buyisela',start_over:'Qala kwakhona',clear_all:'Cima yonke imisebenzi uqale ngokutsha',
+clear_confirm:'Cofa kwakhona: oku kucima yonke imisebenzi',cleared:'Kucocekile. Faka iinkcukacha zakho ukuqala.',backup_copied:'Ikhowudi ye-backup ikhutshelwe. Yincamathisele kwi-WhatsApp “Message yourself”.',hold_code:'Cinezela ubambe ikhowudi ukuze uyikope',bad_backup:'Oku akubonakali njengekhowudi ye-backup ye-EasyPaid. Kopa yonke ikhowudi uzame kwakhona.',restore_confirm:'Cofa kwakhona ukutshintsha idatha yale fowuni (imisebenzi ezi-{n})',restored:'Kubuyiselwe imisebenzi ezi-{n}',
+m_intro_q:'Molo {name}, nantsi i-quote yakho evela ku-{biz}.',m_intro_i:'Molo {name}, nantsi i-invoice yakho evela ku-{biz}.',m_date:'Umhla',m_sub:'Isixa esincinci',m_vat:'I-VAT 15%',m_total:'Isixa',
+m_valid:'Le quote isebenza de kube ngu-{d}.',m_dep_q:' Kufuneka idiphozithi ye-{p}% (*{a}*) ukuze sibhukishe umsebenzi.',m_accept:' Phendula ngo-*EWE* ukwamkela, siya kukubhukisha.',
+m_paid_so_far:'Okuhlawulweyo ukuza kuthi ga ngoku: {a}',m_bal_due:'*Intsalela efunekayo: {a}*',m_pay_bal_by:'Nceda uhlawule intsalela ngo-{d}.',m_dep_now:'*Idiphozithi efunekayo ngoku: {a}* ({p}%)',m_bal_by:'Intsalela ka-{a} ifuneka ngo-{d}.',m_pay_by:'Nceda uhlawule ngo-{d}.',
+m_bank_h:'*Iinkcukacha zebhanki*',m_bank:'Ibhanki',m_holder:'Umnini we-akhawunti',m_accno:'Inombolo ye-akhawunti',m_branch:'Ikhowudi yesebe',m_ref:'I-reference',m_thanks:'Enkosi!',
+m_rem:'Molo {name}, isikhumbuzo esinobubele esivela ku-{biz} malunga ne-invoice {n} ka-*{a}*. {when}',m_rem_part:'Molo {name}, enkosi ngo-{p} osele ukuhlawule kwi-invoice {n}. Intsalela ka-*{a}* isatyalwa. {when}',w_was:'Bekufanele kuhlawulwe ngo-{d}.',w_today:'Kufuneka kuhlawulwe namhlanje.',w_is:'Kufuneka kuhlawulwe ngo-{d}.',
+m_rem_dep:'Molo {name}, isikhumbuzo esinobubele esivela ku-{biz}: idiphozithi ka-*{a}* ye-invoice {n} iyafuneka phambi kokuba siqale umsebenzi.',m_already:'Ukuba sele uhlawulile, enkosi, kwaye nceda uthumele i-POP.',m_follow:'Molo {name}, bendifuna ukubuza ukuba ufumene ithuba lokujonga i-quote {n} ka-{a}? Ndiya kuvuya ukuphendula nayiphi na imibuzo.'
+},
+st:{
+pdf_btn:'Romela e le PDF',pdf_rep:'Romela tlaleho e le PDF',pdf_making:'PDF e a etswa…',pdf_fail:'Ha e a kgona ho etsa PDF. Hlahloba inthanete o leke hape.',pdf_saved:'PDF e bolokilwe ho Downloads',pdf_here:'Di-PDF di sebetsa mofuteng o mohaleng wa hao (link ya websaete), eseng ka hare ho Claude.',made_with:'E entswe ka EasyPaid',status_h:'Boemo',client_h:'Moreki',inv_h:'Invoice',
+rep_btn_h:'Tlaleho ya beke le ya kgwedi',rep_btn_s:'Mesebetsi e entsweng, tjhelete e keneng, le ba sa o kolotang',rep_h:'Tlaleho',p_week:'Beke ena',p_lweek:'Beke e fetileng',p_month:'Kgwedi ena',p_lmonth:'Kgwedi e fetileng',p_year:'Selemo sena',r_range:'{a} ho isa ho {b}',r_invoiced:'Tse ngotsweng di-invoice',r_received:'Tjhelete e amohetsweng',r_jobs:'Mesebetsi e nang le di-invoice',r_quotes:'Di-quote tse rometsweng',r_accepted:'tse {n} di amohetswe',r_owed_h:'Ba sa o kolotang',r_owed_note:'Di-invoice tsohle tse sa lefuwang, tse diehileng haholo pele.',r_total_owed:'Kakaretso e sa kolotwang: {a}',r_overdue:'E fetileng nako: {a}',r_paid_h:'Ditefo tse amohetsweng nakong ena',r_none_paid:'Ha ho ditefo nakong ena.',r_none_owed:'Ha ho motho ya o kolotang. Ho monate!',r_share:'Romela tlaleho ka WhatsApp',r_copy:'Kopitsa tlaleho',r_copied:'Tlaleho e kopitsitswe',r_title:'Tlaleho ya {biz}: {p}',
+pn_lbl:'Dintlha tsa hao tsa lekunutu (ke wena feela ya di bonang)',pn_ph:'mohl. Tlisa di-fittings tsa 15mm. Khoutu ya heke 1234.',pn_h:'Dintlha tsa lekunutu',
+fb_h:'O leka EasyPaid? Re bolelle hore o nahana eng.',fb_btn:'Romela maikutlo ka WhatsApp',fb_msg:'Dumela! Maikutlo a ka ka app ya EasyPaid:\n',
+tagline:'Di-quote le di-invoice',back:'← Morao',nav_home:'Lehae',nav_docs:'Ditokomane',nav_new:'E ntjha',nav_biz:'Kgwebo',
+welcome_h:'Lefuwa kapele.',welcome_1:'Di-quote le di-invoice ka motsotso o le mong',welcome_2:'Di romele ka WhatsApp',welcome_3:'Bona hore na ke mang ya sa o kolotang',
+setup_btn:'Theha kgwebo ya ka',try_sample:'Qala o shebe mesebetsi ya mohlala',step1:'Mohato 1 ho 3',step2:'Mohato 2 ho 3',step3:'Mohato 3 ho 3',
+s1_h:'Kgwebo ya hao',biz_name:'Lebitso la kgwebo',biz_ph:'mohl. Mokoena Plumbing',your_phone:'Nomoro ya hao ya mohala',err_name:'Ngola lebitso la kgwebo ya hao.',next:'E latelang',
+s2_h:'O etsa mosebetsi ofe?',not_listed:'Mosebetsi wa ka ha o lenaneng',type_trade:'Ngola mosebetsi wa hao',job_trade_ph:'mohl. Ho cheka di-borehole',err_trade:'Tobetsa mosebetsi wa hao, kapa o kgethe “Mosebetsi wa ka ha o lenaneng”.',err_trade2:'Ngola mosebetsi wa hao.',
+s3_h:'Bareki ba o lefe kae?',s3_note:'Sena se hlaha ho di-invoice tsa hao hore bareki ba lefe ka EFT.',bank:'Banka',choose_bank:'Kgetha banka ya hao',other_bank:'Banka e nngwe',branch_auto:'Khoutu ya lekala {c} (universal) e tla o kenyetswa.',branch:'Khoutu ya lekala',acc_name:'Mong wa akhaonto',acc_no:'Nomoro ya akhaonto',finish:'Qetella',skip:'Tlola hajwale',
+ready_h:'O se o loketse!',ready_p:'Quote ya hao ya pele e nka hoo e ka bang motsotso o le mong.',first_quote:'Etsa quote ya ka ya pele',go_home:'Ya lehae',
+owe_you:'Bareki ba o kolota',unpaid_1:'Invoice e 1 e sa lefuwang',unpaid_n:'Di-invoice tse {n} tse sa lefuwang',nobody_owes:'Ha ho motho ya o kolotang hajwale.',st_late:'di fetile nako',st_quotes:'di-quote tse emetseng',st_paid:'tse lefilweng, matsatsi a 30',
+sample_note:'O shebile mesebetsi ya mohlala ya plamara e seng ya nnete, hore o leke tsohle.',setup_own:'Theha kgwebo ya ka',new_inv:'+ Invoice e ntjha',new_q:'+ Quote e ntjha',
+pop_btn_h:'Moreki o rometse POP?',pop_btn_s:'E hlahlobe mme o ngole tefo',setup_card_h:'Kenya dintlha tsa hao tsa banka',setup_card_p:'Di hlaha ho invoice e nngwe le e nngwe, hore bareki ba tsebe moo ba lefang teng.',add_details:'Kenya dintlha tsa ka',
+chase_h:'Latela ditefo tsena',quotes_h:'Di-quote tse emetseng karabo',due:'e lokela {d}',sent_on:'e rometswe {d}',x_of_y_paid:'{a} ho {b} e lefilwe',
+send_inv:'Romela invoice',remind_wa:'Hopotsa ka WhatsApp',paid_full:'E lefilwe kaofela',open:'Bula',no_unpaid:'Ha ho di-invoice tse sa lefuwang. Ho monate!',client_yes:'Moreki o dumetse',follow_up:'Latela',no_quotes:'Ha ho di-quote tse emetseng. Tobetsa E ntjha ho romela.',
+s_accepted:'E amohetswe',s_expired:'E fetile nako',s_waiting:'E emetse',s_draft:'Moralo',s_paid:'E lefilwe',s_notsent:'Ha e a romelwa',s_part:'E lefilwe karolo',s_late1:'E diehile ka letsatsi le 1',s_late:'E diehile ka matsatsi a {n}',s_today:'E lokela kajeno',s_in1:'E lokela ka mora letsatsi le 1',s_in:'E lokela ka mora matsatsi a {n}',
+docs_h:'Ditokomane tsa hao',f_all:'Tsohle',f_q:'Di-quote',f_i:'Di-invoice',f_unpaid:'Tse sa lefuwang',search:'Batla moreki kapa nomoro',quote:'Quote',invoice:'Invoice',still_owed:'{a} e sa kolotwa',nothing:'Ha ho letho mona hajwale.',
+new_quote_t:'Quote e ntjha',new_inv_t:'Invoice e ntjha',edit_quote_t:'Fetola quote {n}',edit_inv_t:'Fetola invoice {n}',client_name:'Lebitso la moreki',client_ph:'mohl. Sipho Dlamini',client_wa:'Nomoro ya WhatsApp ya moreki',date:'Letsatsi',valid_until:'E sebetsa ho fihlela',pay_due:'Tefo e lokela ka',
+work_h:'Mosebetsi ke ofe?',tap_add:'Tobetsa ho eketsa',tap_add_pick:'Tobetsa ho eketsa · kgetha mosebetsi wa hao bakeng sa tse ding',change_trade:'Fetola mosebetsi',desc_ph:'Tlhaloso, mohl. Fetola element ya geyser',description:'Tlhaloso',qty:'Palo',price_each:'Theko ka nngwe (R)',add_line:'+ Eketsa mola',add_vat:'Eketsa VAT (15%)',
+deposit_needed:'Depositi e hlokehang pele mosebetsi o qala',no_deposit:'Ha ho depositi',upfront:'100% pele',subtotal:'Kakaretso e nyane',vat:'VAT 15%',total:'Kakaretso',deposit_pct:'Depositi ({p}%)',notes_lbl:'Dintlha bakeng sa moreki (ha o rata)',notes_ph:'mohl. E kenyelletsa waranti ya dikgwedi tse 6 mosebetsing',cancel:'Tlohela',save:'Boloka',
+err_client:'Kenya lebitso la moreki.',err_items:'Kenya bonyane mola o le mong wa mosebetsi.',saved:'E bolokilwe',added:'E ekeditswe: {x}',
+kind_quote:'QUOTE',kind_inv:'INVOICE',for_:'Bakeng sa',bill_to:'Invoice ho',due_lbl:'E lokela',amount:'Tjhelete',paid_on:'E lefilwe {d}',balance:'E setseng',deposit_n:'Depositi {p}%',pay_to:'Lefa ho:',acc:'Akh',branch_s:'Lekala',ref:'Ref',stamp_paid:'E LEFILWE',made_from:'E entswe ho tswa ho quote {n}',
+send_wa:'Romela ka WhatsApp',resend_wa:'Romela hape ka WhatsApp',yes_make_inv:'Moreki o dumetse → etsa invoice',rec_pay:'Ngola tefo',paid_owed:'{a} e lefilwe · {b} e sa kolotwa',nothing_paid:'Ha ho se lefilweng',amount_r:'Tjhelete (R)',deposit_btn:'Depositi {a}',full_bal:'E setseng kaofela {a}',record:'Ngola tefo',check_pop:'Hlahloba setshwantsho sa POP ho ena le hoo',send_rem:'Romela kgopotso ya tefo',payments_rcv:'Ditefo tse amohetsweng',edit:'Fetola',copy_new:'Kopitsa e le e ntjha',delete:'Hlakola',see_msg:'Bona molaetsa wa WhatsApp',copy_msg:'Kopitsa molaetsa',
+tap_del:'Tobetsa hape ho hlakola',deleted:'E hlakotswe',msg_copied:'Molaetsa o kopitsitswe',hold_copy:'Tobetsa o tshware molaetsa ho o kopitsa',err_amt:'Ngola tjhelete eo o e amohetseng.',recorded_full:'{n} e lefilwe kaofela',recorded_part:'{a} e ngotswe · {b} e sa kolotwa',pay_removed:'Tefo e tlositswe',inv_created:'Invoice {n} e entswe. E romele ha mosebetsi o phethehile.',no_number:'Ha ho nomoro e bolokilweng, kgetha puisano ho WhatsApp',rem_opened:'Kgopotso e butswe ho WhatsApp',marked_paid:'{a} e ngotswe. {n} e lefilwe.',
+pop_h:'Hlahloba POP',pop_intro:'Kgetha setshwantsho sa POP seo moreki a se rometseng, ebe o ngola tefo ho invoice e nepahetseng.',choose_pop:'Kgetha setshwantsho sa POP',amt_paid:'Tjhelete e lefilweng (R)',date_paid:'Letsatsi la tefo',pop_ref:'Reference ho POP',which_inv:'Ke ya invoice efe?',choose_inv:'Kgetha invoice',owed_s:'{a} e kolotwa',
+no_match_h:'Ha ho invoice e tsamaellanang hajwale',no_match_p:'Kgetha invoice ya tefo ena.',matched_by:'e fumanwe {h}',by_ref:'ka reference',by_amt:'ka tjhelete',m_full:'Sena se lefa invoice kaofela.',m_dep:'Ena ke depositi ya {p}%. {a} e tla be e sa kolotwa.',m_part:'Tefo ya karolo. {a} e tla be e sa kolotwa.',m_over:'Sena se feta {b} e kolotwang ka {a}. Hlahloba tjhelete.',m_dup:' Tefo ya tjhelete ena ka letsatsi lena e se e ngotswe, kahoo POP ena e ka nna ya pheta.',
+rec_this:'Ngola tefo ena',careful_b:'Hlahloba le app ya hao ya banka.',careful:'POP ke setshwantsho feela, mme di-POP tsa bohata di atile. Netefatsa hore tjhelete e hlile e kene akhaontong ya hao pele o qala mosebetsi kapa o fana ka thepa.',
+pop_type:'Ngola tjhelete le reference tse ho POP ka tlase.',pop_reading:'E bala POP…',pop_notpop:'Sena ha se shebahale jwalo ka POP. Ngola dintlha ka bowena haeba e le POP.',pop_read:'E badile {a}{from}. Hlahloba dintlha ka tlase.',pop_from:' ho tswa ho {p}',pop_noamt:'ha ho tjhelete',pop_rate:'Ho na le dihlahlobo tse ngata hajwale. Ngola dintlha ka tlase.',pop_fail:'Ha e a kgona ho e bala ka bo yona. Ngola tjhelete le reference ka tlase.',err_choose_inv:'Kgetha hore tefo ena ke ya invoice efe.',err_pop_amt:'Ngola tjhelete e ho POP.',
+biz_h:'Kgwebo ya hao',biz_note:'Sena se hlaha ho quote le invoice e nngwe le e nngwe. Se bolokwa ha o ntse o ngola.',lang_app:'Puo ya app',lang_msg:'Melaetsa ho bareki ka puo',same_app:'E tshwanang le ya app',phone:'Mohala',email:'Imeile',addr:'Aterese',vat_no:'Nomoro ya VAT (e tlohele e se na letho haeba o sa ngolisa)',
+trade:'Mosebetsi wa hao',choose_trade:'Kgetha mosebetsi wa hao',not_listed_opt:'Mosebetsi wa ka ha o yo (o ngole)',trade_note:'Mosebetsi wa hao o o fa mela ya mesebetsi e seng e lokile ha o etsa quote. Ditheko tseo o di ngolang di a hopolwa.',
+own_h:'Dintho tsa hao tsa mosebetsi',own_note:'Eketsa mesebetsi eo o e etsang haholo, le theko ya hao e tlwaelehileng. E hlaha e le dikonopo tsa ho eketsa kapele.',job_ph:'Mosebetsi, mohl. Ho lokisa pompo ya borehole',price_ph:'Theko (R)',add:'Eketsa',no_own:'Ha o eso be le dintho tsa hao.',err_job:'Ngola lebitso la mosebetsi pele.',removed:'E tlositswe: {x}',
+bank_h:'Dintlha tsa banka bakeng sa tefo',usual_dep:'Depositi eo o tlwaetseng ho e kopa',terms:'Dipehelo tsa tefo (di hatiswa ho ditokomane tsohle)',
+backup_h:'Backup',backup_note:'Hajwale mesebetsi ya hao e bolokilwe mohaleng ona feela. Kopitsa khoutu ya backup mme o e kenye ho WhatsApp “Message yourself” hore e bolokehe. O ka e kgutlisa mohaleng ofe kapa ofe.',copy_backup:'Kopitsa khoutu ya backup',restore_h:'Kgutlisa ka khoutu ya backup',restore_ph:'Kenya khoutu ya hao ya backup mona',restore:'Kgutlisa',start_over:'Qala botjha',clear_all:'Hlakola mesebetsi yohle o qale botjha',
+clear_confirm:'Tobetsa hape: sena se hlakola mesebetsi yohle',cleared:'Ho hlakile. Kenya dintlha tsa hao ho qala.',backup_copied:'Khoutu ya backup e kopitsitswe. E kenye ho WhatsApp “Message yourself”.',hold_code:'Tobetsa o tshware khoutu ho e kopitsa',bad_backup:'Sena ha se shebahale jwalo ka khoutu ya backup ya EasyPaid. Kopitsa khoutu yohle o leke hape.',restore_confirm:'Tobetsa hape ho nkela data ya mohala ona sebaka (mesebetsi e {n})',restored:'Mesebetsi e {n} e kgutlisitswe',
+m_intro_q:'Dumela {name}, quote ya hao ke ena, e tswang ho {biz}.',m_intro_i:'Dumela {name}, invoice ya hao ke ena, e tswang ho {biz}.',m_date:'Letsatsi',m_sub:'Kakaretso e nyane',m_vat:'VAT 15%',m_total:'Kakaretso',
+m_valid:'Quote ena e sebetsa ho fihlela {d}.',m_dep_q:' Ho hlokeha depositi ya {p}% (*{a}*) ho behela mosebetsi nako.',m_accept:' Araba ka *E* ho amohela, mme re tla o behela nako.',
+m_paid_so_far:'E lefilweng ho fihlela jwale: {a}',m_bal_due:'*E setseng ho lefuwa: {a}*',m_pay_bal_by:'Ka kopo lefa e setseng pele ho {d}.',m_dep_now:'*Depositi e lokelang jwale: {a}* ({p}%)',m_bal_by:'E setseng ya {a} e lokela pele ho {d}.',m_pay_by:'Ka kopo lefa pele ho {d}.',
+m_bank_h:'*Dintlha tsa banka*',m_bank:'Banka',m_holder:'Mong wa akhaonto',m_accno:'Nomoro ya akhaonto',m_branch:'Khoutu ya lekala',m_ref:'Reference',m_thanks:'Re a leboha!',
+m_rem:'Dumela {name}, kgopotso e mosa e tswang ho {biz} mabapi le invoice {n} ya *{a}*. {when}',m_rem_part:'Dumela {name}, re a leboha ka {p} eo o seng o e lefile ho invoice {n}. E setseng ya *{a}* e sa ntse e kolotwa. {when}',w_was:'E ne e lokela ho lefuwa ka {d}.',w_today:'E lokela ho lefuwa kajeno.',w_is:'E lokela ho lefuwa ka {d}.',
+m_rem_dep:'Dumela {name}, kgopotso e mosa e tswang ho {biz}: depositi ya *{a}* bakeng sa invoice {n} e a hlokeha pele re qala mosebetsi.',m_already:'Haeba o se o lefile, re a leboha, mme ka kopo romela POP.',m_follow:'Dumela {name}, ke ne ke batla ho botsa hore na o fumane monyetla wa ho sheba quote {n} ya {a}? Ke tla thabela ho araba dipotso.'
+}
+};
+
+</script>
+<script>
+{
+const KEY='sharp-v1';
+const $=s=>document.querySelector(s);
+const pad=n=>String(n).padStart(2,'0');
+const p4=n=>String(n).padStart(4,'0');
+const ymd=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
+const parse=s=>{const a=String(s||ymd(new Date())).split('-').map(Number);return new Date(a[0],a[1]-1,a[2])};
+const today=()=>ymd(new Date());
+const addDays=(s,n)=>{const d=parse(s);d.setDate(d.getDate()+n);return ymd(d)};
+const daysBetween=(a,b)=>Math.round((parse(b)-parse(a))/864e5);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const num=v=>parseFloat(String(v??'').replace(',','.').replace(/[^\d.]/g,''))||0;
+const money=n=>'R '+(Math.round(n*100)/100).toLocaleString('en-ZA',{minimumFractionDigits:2,maximumFractionDigits:2});
+const short=n=>'R '+Math.round(n).toLocaleString('en-ZA');
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+const first=n=>String(n||'').trim().split(/\s+/)[0]||'';
+const LANGS={en:'English',zu:'isiZulu',af:'Afrikaans',xh:'isiXhosa',st:'Sesotho'};
+const LOC={en:'en-ZA',af:'af-ZA',zu:'zu-ZA',xh:'xh-ZA',st:'st-ZA'};
+const T=window.SHARP_T;
+
+const COMMON=['Call-out fee','Labour (per hour)','Materials','Travel (per km)'];
+const TRADES={
+ 'Plumber':['Unblock drain','Replace geyser element','Replace geyser thermostat','Supply and install geyser','Fix leaking tap','Replace toilet cistern parts','Repair burst pipe','Install basin or sink','Leak detection','Certificate of compliance'],
+ 'Electrician':['Certificate of compliance (CoC)','Fault finding','Install plug point','Install light fitting','Replace DB board','Replace earth leakage','Install prepaid meter','Wire new room','Install geyser timer','Outdoor or security lighting'],
+ 'Handyman':['Hang pictures or shelves','Assemble furniture','Fix door or lock','Replace door handles','Patch and paint wall','Install curtain rails','Fix cupboard doors','Gutter cleaning','General repairs (per hour)'],
+ 'Builder / bricklayer':['Bricklaying (per m²)','Plastering (per m²)','Foundation work','Boundary wall (per metre)','Room extension','Concrete slab (per m²)','Rubble removal','Building plans assistance'],
+ 'Painter':['Interior walls (per m²)','Exterior walls (per m²)','Ceilings (per m²)','Roof painting (per m²)','Crack repair','Wall preparation and priming','Paint (per litre)','Waterproofing'],
+ 'Tiler':['Floor tiling (per m²)','Wall tiling (per m²)','Remove old tiles (per m²)','Screeding (per m²)','Tile adhesive (per bag)','Grout and sealing','Bathroom retile'],
+ 'Carpenter / joiner':['Built-in cupboards (per metre)','Kitchen cupboards','Door hanging','Skirting (per metre)','Laminate flooring (per m²)','Decking (per m²)','Custom shelving','Wood repairs'],
+ 'Roofer':['Roof leak repair','Replace roof sheets (per sheet)','Replace broken tiles','Waterproofing (per m²)','Gutters (per metre)','Ceiling board replacement','Roof inspection','Flashing repair'],
+ 'Ceiling and drywall':['Ceiling installation (per m²)','Drywall partition (per m²)','Bulkhead','Cornice (per metre)','Insulation (per m²)','Ceiling repair'],
+ 'Welder / steel work':['Burglar bars (per window)','Security gate','Steel gate fabrication','Carport','Balustrade (per metre)','On-site welding repairs','Steel (per metre)'],
+ 'Gate motor and garage doors':['Install gate motor','Gate motor repair','Replace gate motor battery','Garage door motor install','Garage door service','Remote programming','Anti-theft bracket'],
+ 'Security (CCTV and alarms)':['Install CCTV camera','DVR or NVR setup','Alarm system install','Alarm service and repair','Electric fence (per metre)','Electric fence energiser','Remote app setup'],
+ 'Solar and inverter installer':['Inverter installation','Battery (lithium)','Solar panels (per panel)','Mounting kit','Changeover and DB work','Electrical CoC','System maintenance'],
+ 'Aircon and refrigeration':['Aircon installation','Aircon service','Regas','Fridge repair','Cold room service','Fault finding'],
+ 'Appliance repair':['Washing machine repair','Fridge repair','Stove or oven repair','Microwave repair','Dishwasher repair','Spare parts','Diagnostic fee'],
+ 'DSTV and satellite installer':['Dish installation','Decoder setup','Extra view installation','Signal fault repair','LNB replacement','TV wall mounting'],
+ 'Locksmith':['Lock-out (house)','Lock-out (car)','Replace lock','Cut keys (each)','Rekey locks','Safe opening'],
+ 'Glazier':['Replace window pane','Safety glass (per m²)','Shower door installation','Mirror installation','Window putty and reseal'],
+ 'Mechanic':['Minor service','Major service','Brake pads (front)','Brake discs','Clutch replacement','Diagnostic scan','Oil and filter','Parts'],
+ 'Auto electrician':['Battery replacement','Alternator repair','Starter motor repair','Car alarm or immobiliser','Wiring fault','Diagnostic scan'],
+ 'Panel beater':['Dent repair','Panel respray','Bumper repair','Scratch removal','Full respray','Parts'],
+ 'Gardener / landscaper':['Garden service (per visit)','Lawn mowing','Hedge trimming','Tree felling','Garden refuse removal','Irrigation install','Instant lawn (per m²)'],
+ 'Paving':['Paving (per m²)','Driveway paving','Paving repairs','Kerbing (per metre)','Sand and base preparation'],
+ 'Pool service':['Pool clean (per visit)','Green pool treatment','Pool pump repair','Pool chemicals','Filter sand replacement','Pool net or cover'],
+ 'Cleaning services':['Once-off house clean','Deep clean','Move in or out clean','Carpet cleaning (per room)','Couch cleaning','Window cleaning','Office cleaning'],
+ 'Pest control':['General pest treatment','Termite treatment','Rodent control','Bed bug treatment','Fumigation certificate'],
+ 'Upholstery':['Re-cover couch','Chair re-upholstery','Car seat repair','Foam replacement','Fabric (per metre)'],
+ 'Other':[]
+};
+const BANKS={'Capitec':'470010','FNB':'250655','Standard Bank':'051001','Absa':'632005','Nedbank':'198765','TymeBank':'678910','Discovery Bank':'679000','African Bank':'430000','Investec':'580105','Other bank':''};
+const DEPS=['0','25','30','40','50','60','70','100'];
+
+function sample(){
+  const t=today();
+  return {sample:true,seq:{Q:4,I:5},
+    prices:{'Replace geyser element':850,'Call-out fee':450,'Unblock drain':650,'Fix leaking tap':380},
+    biz:{trade:'Plumber',name:'Mokoena Plumbing',phone:'082 555 0142',email:'thabo@mokoenaplumbing.co.za',addr:'14 Jacaranda St, Orlando West, Soweto',vatNo:'',bank:'FNB',branch:'250655',accName:'T Mokoena',acc:'62845519023',terms:'',depPct:'50'},
+    docs:[
+      {id:'d6',type:'I',num:'INV-0004',client:'Mandla Zulu',phone:'072 444 8810',date:addDays(t,-6),due:addDays(t,4),vat:false,status:'sent',dep:50,payments:[{amt:4250,date:addDays(t,-5),ref:'INV-0004 deposit',via:'POP'}],notes:'',items:[{d:'Supply and install 150L geyser',q:1,p:7600},{d:'Certificate of compliance',q:1,p:900}]},
+      {id:'d5',type:'Q',num:'Q-0003',client:'Ndlovu Guesthouse',phone:'011 555 0199',date:addDays(t,-2),due:addDays(t,28),vat:false,status:'sent',dep:50,notes:'',items:[{d:'Supply and install 150L geyser',q:1,p:9800},{d:'Copper piping (per metre)',q:6,p:145},{d:'Certificate of compliance',q:1,p:750}]},
+      {id:'d4',type:'I',num:'INV-0003',client:'Lerato Khumalo',phone:'073 987 6543',date:addDays(t,-5),due:addDays(t,9),vat:false,status:'sent',payments:[],notes:'',items:[{d:'Unblock kitchen drain',q:1,p:650},{d:'Materials',q:1,p:180}]},
+      {id:'d3',type:'I',num:'INV-0002',client:'Sipho Dlamini',phone:'082 123 4567',date:addDays(t,-24),due:addDays(t,-10),vat:false,status:'sent',from:'Q-0002',payments:[],notes:'',items:[{d:'Replace geyser element',q:1,p:850},{d:'Call-out fee',q:1,p:450}]},
+      {id:'d2',type:'Q',num:'Q-0002',client:'Sipho Dlamini',phone:'082 123 4567',date:addDays(t,-27),due:addDays(t,3),vat:false,status:'accepted',notes:'',items:[{d:'Replace geyser element',q:1,p:850},{d:'Call-out fee',q:1,p:450}]},
+      {id:'d1',type:'I',num:'INV-0001',client:'Zanele Mthembu',phone:'076 222 3344',date:addDays(t,-18),due:addDays(t,-11),vat:false,status:'paid',paidOn:addDays(t,-12),payments:[{amt:1210,date:addDays(t,-12),ref:'',via:''}],notes:'',items:[{d:'Fix leaking bathroom tap',q:2,p:380},{d:'Call-out fee',q:1,p:450}]}
+    ]};
+}
+const blank=()=>({sample:false,seq:{Q:1,I:1},prices:{},biz:{trade:'',name:'',phone:'',email:'',addr:'',vatNo:'',bank:'',branch:'',accName:'',acc:'',terms:'',depPct:'0'},docs:[]});
+
+let S=null;
+try{S=JSON.parse(localStorage.getItem(KEY))}catch(e){}
+if(!S||!Array.isArray(S.docs))S=sample();
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+
+/* ---------- language ---------- */
+const L=()=>T[S.lang]?S.lang:'en';
+const ML=()=>T[S.mlang]?S.mlang:L();
+function t(k,v,lang){const d=T[lang||L()]||T.en;let s=d[k]!=null?d[k]:(T.en[k]!=null?T.en[k]:k);if(v)s=s.replace(/\{(\w+)\}/g,(m,x)=>v[x]!=null?v[x]:m);return s}
+const m=(k,v)=>t(k,v,ML());
+function nice(s,lang){let loc=LOC[lang||L()]||'en-ZA';try{if(!Intl.DateTimeFormat.supportedLocalesOf([loc]).length)loc='en-ZA'}catch(e){loc='en-ZA'}return parse(s).toLocaleDateString(loc,{day:'numeric',month:'short',year:'numeric'})}
+function applyI(){
+  document.documentElement.lang=L()+'-ZA';
+  document.querySelectorAll('[data-i]').forEach(e=>{e.textContent=t(e.dataset.i)});
+  document.querySelectorAll('[data-ip]').forEach(e=>{e.placeholder=t(e.dataset.ip)});
+  document.querySelectorAll('.depsel').forEach(s=>{const v=s.value;s.innerHTML=DEPS.map(d=>`<option value="${d}">${d==='0'?esc(t('no_deposit')):d==='100'?esc(t('upfront')):d+'%'}</option>`).join('');s.value=v||'0'});
+  $('#w-langs').innerHTML=Object.keys(LANGS).map(k=>`<button data-act="lang" data-l="${k}" aria-pressed="${k===L()}">${LANGS[k]}</button>`).join('');
+}
+
+let cur='home',openId=null,draft=null,filter='all',lastTab='home',hist=[];
+function go(v){if(v!==cur||v==='view')hist.push({v:cur,id:openId});show(v)}
+function back(){if(cur==='edit')draft=null;const p=hist.pop();if(!p){show('home');return}if((p.v===cur&&(p.v!=='view'||p.id===openId))||(p.v==='edit'&&!draft)||(p.v==='view'&&!byId(p.id))){back();return}openId=p.id;show(p.v)}
+
+const tot=d=>{const sub=d.items.reduce((a,i)=>a+num(i.q)*num(i.p),0);const vat=d.vat?sub*0.15:0;return{sub,vat,total:sub+vat}};
+const byId=id=>S.docs.find(d=>d.id===id);
+const r2=n=>Math.round(n*100)/100;
+const paidAmt=d=>r2((d.payments||[]).reduce((a,p)=>a+num(p.amt),0));
+const bal=d=>Math.max(0,r2(tot(d).total-paidAmt(d)));
+const depAmt=d=>num(d.dep)>0?r2(tot(d).total*num(d.dep)/100):0;
+function syncStatus(d){if(d.type!=='I')return;d.payments=d.payments||[];if(paidAmt(d)>0&&bal(d)<=0){d.status='paid';d.paidOn=d.payments[d.payments.length-1].date}else if(d.status==='paid'){d.status='sent';delete d.paidOn}}
+function addPay(d,amt,date,ref,via){d.payments=d.payments||[];d.payments.push({amt:r2(amt),date:date||today(),ref:ref||'',via:via||''});if(d.status==='draft')d.status='sent';syncStatus(d);save()}
+S.docs.forEach(d=>{if(d.type==='I'&&!Array.isArray(d.payments))d.payments=d.status==='paid'?[{amt:tot(d).total,date:d.paidOn||d.date}]:[]});
+if(S.biz.depPct==null)S.biz.depPct='0';
+
+function status(d){
+  if(d.type==='Q'){
+    if(d.status==='accepted')return[t('s_accepted'),'c-ok'];
+    if(d.status==='sent'){const left=daysBetween(today(),d.due);return left<0?[t('s_expired'),'c-late']:[t('s_waiting'),'c-wait']}
+    return[t('s_draft'),'c-draft'];
+  }
+  if(d.status==='paid')return[t('s_paid'),'c-ok'];
+  if(d.status==='draft')return[t('s_notsent'),'c-draft'];
+  const late=daysBetween(d.due,today()),pp=paidAmt(d)>0?t('s_part')+' · ':'';
+  if(late>0)return[pp+(late===1?t('s_late1'):t('s_late',{n:late})),'c-late'];
+  if(late===0)return[pp+t('s_today'),'c-wait'];
+  return[pp+(late===-1?t('s_in1'):t('s_in',{n:-late})),'c-wait'];
+}
+const chip=d=>{const[s,c]=status(d);return`<span class="chip ${c}">${esc(s)}</span>`};
+
+function wa(phone,text){let n=String(phone||'').replace(/\D/g,'');if(n.startsWith('0'))n='27'+n.slice(1);return'https://wa.me/'+(n.length>=9?n:'')+'?text='+encodeURIComponent(text)}
+const FB='27676025845';
+const sig=()=>`\n${S.biz.name}${S.biz.phone?' · '+S.biz.phone:''}`;
+function bankLines(ref){const b=S.biz;if(!b.acc)return'';return`\n\n${m('m_bank_h')}\n${m('m_bank')}: ${b.bank}\n${m('m_holder')}: ${b.accName}\n${m('m_accno')}: ${b.acc}\n${m('m_branch')}: ${b.branch}\n${m('m_ref')}: ${ref}`}
+function message(d){
+  const b=S.biz,tt=tot(d),q=d.type==='Q',ml=ML();
+  let s=m(q?'m_intro_q':'m_intro_i',{name:first(d.client),biz:b.name||'EasyPaid'})+`\n\n*${q?m('kind_quote'):(b.vatNo&&d.vat?'TAX INVOICE':m('kind_inv'))} ${d.num}*\n${m('m_date')}: ${nice(d.date,ml)}\n\n`;
+  s+=d.items.map(i=>`• ${i.d}${num(i.q)!==1?` (${num(i.q)} × ${money(num(i.p))})`:''}: ${money(num(i.q)*num(i.p))}`).join('\n');
+  if(d.vat)s+=`\n\n${m('m_sub')}: ${money(tt.sub)}\n${m('m_vat')}: ${money(tt.vat)}`;
+  s+=`\n\n*${m('m_total')}: ${money(tt.total)}*`;
+  const dp=depAmt(d),pd=paidAmt(d);
+  if(q){s+='\n\n'+m('m_valid',{d:nice(d.due,ml)});if(dp)s+=m('m_dep_q',{p:num(d.dep),a:money(dp)});s+=m('m_accept')}
+  else{
+    if(pd>0)s+=`\n${m('m_paid_so_far',{a:money(pd)})}\n${m('m_bal_due',{a:money(bal(d))})}\n\n${m('m_pay_bal_by',{d:nice(d.due,ml)})}`;
+    else if(dp&&dp<tt.total)s+=`\n\n${m('m_dep_now',{a:money(dp),p:num(d.dep)})}\n${m('m_bal_by',{a:money(r2(tt.total-dp)),d:nice(d.due,ml)})}`;
+    else s+='\n\n'+m('m_pay_by',{d:nice(d.due,ml)});
+    s+=bankLines(d.num);
+  }
+  if(d.notes)s+=`\n\n${d.notes}`;
+  if(b.terms)s+=`\n\n${b.terms}`;
+  return s+`\n\n${m('m_thanks')}`+sig();
+}
+function reminder(d){
+  const late=daysBetween(d.due,today()),b=S.biz,ml=ML(),pd=paidAmt(d),dp=depAmt(d),name=first(d.client),biz=b.name||'EasyPaid';
+  const when=late>0?m('w_was',{d:nice(d.due,ml)}):late===0?m('w_today'):m('w_is',{d:nice(d.due,ml)});
+  let s;
+  if(pd===0&&dp&&dp<tot(d).total&&late<0)s=m('m_rem_dep',{name,biz,a:money(dp),n:d.num});
+  else if(pd>0)s=m('m_rem_part',{name,p:money(pd),n:d.num,a:money(bal(d)),when});
+  else s=m('m_rem',{name,biz,n:d.num,a:money(tot(d).total),when});
+  return s+bankLines(d.num)+'\n\n'+m('m_already')+sig();
+}
+const followUp=d=>m('m_follow',{name:first(d.client),n:d.num,a:money(tot(d).total)})+sig();
+
+function toast(x){const e=$('#toast');e.textContent=x;e.classList.add('on');clearTimeout(toast.h);toast.h=setTimeout(()=>e.classList.remove('on'),2400)}
+
+function show(v){
+  cur=v;
+  document.querySelectorAll('.view').forEach(x=>x.hidden=x.id!=='v-'+v);
+  if(['home','docs','settings'].includes(v))lastTab=v;
+  document.body.classList.toggle('setup',v==='setup');
+  $('#backBtn').hidden=v==='home'||v==='setup';
+  document.querySelectorAll('.tabs [data-v]').forEach(b=>{if(b.dataset.v===lastTab)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current')});
+  render();window.scrollTo(0,0);
+}
+function render(){
+  applyI();
+  $('#bizTop').textContent=(cur!=='setup'&&S.biz.name)||t('tagline');
+  document.querySelectorAll('.fbl').forEach(x=>x.href='https://wa.me/'+FB+'?text='+encodeURIComponent(t('fb_msg')+(S.biz.trade?'('+tradeName()+') ':'')));
+  if(cur==='home')rHome();else if(cur==='docs')rDocs();else if(cur==='edit')rEdit();else if(cur==='view')rView();else if(cur==='settings')rSettings();else if(cur==='pop')rPop();else if(cur==='setup')rSetup();else if(cur==='report')rReport();
+}
+
+function rHome(){
+  const td=today();
+  const unpaid=S.docs.filter(d=>d.type==='I'&&d.status!=='paid');
+  const owed=unpaid.reduce((a,d)=>a+bal(d),0);
+  const late=unpaid.filter(d=>d.status==='sent'&&daysBetween(d.due,td)>0);
+  const waiting=S.docs.filter(d=>d.type==='Q'&&d.status==='sent');
+  const paid=S.docs.filter(d=>d.type==='I').flatMap(d=>d.payments||[]).filter(p=>daysBetween(p.date,td)<=30).reduce((a,p)=>a+num(p.amt),0);
+  $('#owed').textContent=money(owed);
+  $('#owedSub').textContent=unpaid.length?(unpaid.length===1?t('unpaid_1'):t('unpaid_n',{n:unpaid.length})):t('nobody_owes');
+  $('#stLate').textContent=late.length;$('#stQuotes').textContent=waiting.length;$('#stPaid').textContent=short(paid);
+  $('#sampleNote').hidden=!S.sample;
+  $('#setupNote').innerHTML=!S.sample&&!S.biz.acc?`<div class="card item" style="margin-top:12px"><b>${esc(t('setup_card_h'))}</b><span class="note">${esc(t('setup_card_p'))}</span><button class="main" data-act="nav" data-v="settings">${esc(t('add_details'))}</button></div>`:'';
+  unpaid.sort((a,b)=>parse(a.due)-parse(b.due));
+  $('#owedList').innerHTML=unpaid.length?unpaid.map(d=>`<div class="card item">
+    <div class="l1"><span class="who">${esc(d.client)}</span><span class="amt num">${money(bal(d))}</span></div>
+    <div class="l2"><span>${esc(d.num)} · ${esc(t('due',{d:nice(d.due)}))}${paidAmt(d)>0?`<br><span class="part">${esc(t('x_of_y_paid',{a:money(paidAmt(d)),b:money(tot(d).total)}))}</span>`:''}</span>${chip(d)}</div>
+    <div class="acts">${d.status==='draft'?`<a class="btn wa" href="${esc(wa(d.phone,message(d)))}" target="_blank" rel="noopener" data-act="sent" data-id="${esc(d.id)}">${esc(t('send_inv'))}</a>`:`<a class="btn wa" href="${esc(wa(d.phone,reminder(d)))}" target="_blank" rel="noopener" data-act="reminded" data-id="${esc(d.id)}">${esc(t('remind_wa'))}</a>`}
+    <button data-act="paid" data-id="${esc(d.id)}">${esc(t('paid_full'))}</button><button class="quiet" data-act="open" data-id="${esc(d.id)}">${esc(t('open'))}</button></div></div>`).join(''):`<div class="empty">${esc(t('no_unpaid'))}</div>`;
+  $('#quoteList').innerHTML=waiting.length?waiting.map(d=>`<div class="card item">
+    <div class="l1"><span class="who">${esc(d.client)}</span><span class="amt num">${money(tot(d).total)}</span></div>
+    <div class="l2"><span>${esc(d.num)} · ${esc(t('sent_on',{d:nice(d.date)}))}</span>${chip(d)}</div>
+    <div class="acts"><button class="main" data-act="accept" data-id="${esc(d.id)}">${esc(t('client_yes'))}</button><a class="btn wa" href="${esc(wa(d.phone,followUp(d)))}" target="_blank" rel="noopener" style="flex-basis:120px">${esc(t('follow_up'))}</a></div></div>`).join(''):`<div class="empty">${esc(t('no_quotes'))}</div>`;
+}
+
+function rDocs(){
+  document.querySelectorAll('.filters button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.f===filter));
+  const q=$('#search').value.trim().toLowerCase();
+  const list=S.docs.filter(d=>filter==='all'||d.type===filter||(filter==='unpaid'&&d.type==='I'&&d.status!=='paid'))
+    .filter(d=>!q||(d.client+' '+d.num).toLowerCase().includes(q))
+    .sort((a,b)=>parse(b.date)-parse(a.date)||b.num.localeCompare(a.num));
+  $('#docList').innerHTML=list.length?list.map(d=>`<button class="doc" data-act="open" data-id="${esc(d.id)}">
+    <span class="l1"><b>${esc(d.client)}</b><b class="num">${money(tot(d).total)}</b></span>${d.type==='I'&&d.status!=='paid'&&paidAmt(d)>0?`<span class="part">${esc(t('still_owed',{a:money(bal(d))}))}</span>`:''}
+    <span class="l2"><span>${esc(t(d.type==='Q'?'quote':'invoice'))} ${esc(d.num)} · ${esc(nice(d.date))}</span>${chip(d)}</span></button>`).join(''):`<div class="empty">${esc(t('nothing'))}</div>`;
+}
+
+function newDraft(type){const td=today();return{id:null,type,client:'',phone:'',date:td,due:addDays(td,type==='Q'?30:7),vat:!!S.biz.vatNo,dep:String(num(S.biz.depPct)),payments:[],notes:'',pnotes:'',items:[{d:'',q:'1',p:''}],status:'draft'}}
+function rEdit(){
+  const d=draft,isNew=!d.id;
+  $('#edTitle').textContent=isNew?t(d.type==='Q'?'new_quote_t':'new_inv_t'):t(d.type==='Q'?'edit_quote_t':'edit_inv_t',{n:d.num});
+  $('#edType').hidden=!isNew;
+  document.querySelectorAll('#edType button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.t===d.type));
+  $('#dueLbl').textContent=t(d.type==='Q'?'valid_until':'pay_due');
+  for(const k of['client','phone','date','due','notes','pnotes'])$('#f-'+k).value=d[k]||'';
+  $('#f-vat').checked=!!d.vat;$('#f-vat').parentElement.hidden=!S.biz.vatNo&&!d.vat;
+  $('#edErr').textContent='';$('#f-dep').value=String(num(d.dep));
+  rQuick();rItems();
+}
+function rItems(){
+  $('#edItems').innerHTML=draft.items.map((i,n)=>`<div class="card li">
+    <input data-i2="${n}" data-k="d" value="${esc(i.d)}" placeholder="${esc(t('desc_ph'))}" aria-label="${esc(t('description'))} ${n+1}">
+    <div class="r2"><input data-i2="${n}" data-k="q" value="${esc(i.q)}" inputmode="decimal" aria-label="${esc(t('qty'))}" placeholder="${esc(t('qty'))}">
+    <input data-i2="${n}" data-k="p" value="${esc(i.p)}" inputmode="decimal" aria-label="${esc(t('price_each'))}" placeholder="${esc(t('price_each'))}">
+    <span class="lt num" data-lt="${n}"></span>
+    <button class="x" data-act="delitem" data-n="${n}" aria-label="×">×</button></div></div>`).join('');
+  edTotals();
+}
+let quickList=[];
+const tradeName=()=>S.biz.trade==='Other'?(S.biz.customTrade||'').trim():S.biz.trade;
+function rQuick(){
+  const tr=S.biz.trade,my=S.myItems||[],base=[...my,...(TRADES[tr]||[]).filter(k=>!my.includes(k))],pr=S.prices||{};
+  const mine=Object.keys(pr).filter(k=>!base.includes(k)&&!COMMON.includes(k)).slice(0,8);
+  quickList=[...base,...mine,...COMMON.filter(k=>!base.includes(k))];
+  $('#qLbl').textContent=tradeName()?`${t('tap_add')} · ${tradeName()}`:t('tap_add_pick');
+  $('#quick').innerHTML=quickList.map((q,n)=>`<button data-act="quick" data-n="${n}">+ ${esc(q)}${pr[q]?` <b>${esc(money(num(pr[q])))}</b>`:''}</button>`).join('');
+}
+function edTotals(){
+  draft.items.forEach((i,n)=>{const e=document.querySelector(`[data-lt="${n}"]`);if(e)e.textContent=money(num(i.q)*num(i.p))});
+  const tt=tot(draft);
+  $('#edTot').innerHTML=(draft.vat?`<div><span>${esc(t('subtotal'))}</span><span class="num">${money(tt.sub)}</span></div><div><span>${esc(t('vat'))}</span><span class="num">${money(tt.vat)}</span></div>`:'')+`<div class="g"><span>${esc(t('total'))}</span><span class="num">${money(tt.total)}</span></div>`+(depAmt(draft)?`<div class="part" style="margin-top:6px"><span>${esc(t('deposit_pct',{p:num(draft.dep)}))}</span><span class="num">${money(depAmt(draft))}</span></div>`:'');
+}
+function saveDraft(){
+  const d=draft;
+  d.items=d.items.filter(i=>String(i.d).trim()||num(i.p)).map(i=>({d:String(i.d).trim(),q:num(i.q)||1,p:num(i.p)}));
+  if(!d.client.trim()){$('#edErr').textContent=t('err_client');if(!d.items.length)d.items=[{d:'',q:'1',p:''}];rItems();return}
+  if(!d.items.length){d.items=[{d:'',q:'1',p:''}];rItems();$('#edErr').textContent=t('err_items');return}
+  d.dep=Math.min(100,Math.max(0,num(d.dep)));syncStatus(d);
+  S.prices=S.prices||{};d.items.forEach(i=>{if(i.d&&i.p)S.prices[i.d]=i.p});
+  if(!d.id){d.id=uid();d.num=(d.type==='Q'?'Q-':'INV-')+p4(S.seq[d.type]++);S.docs.unshift(d)}
+  else{const i=S.docs.findIndex(x=>x.id===d.id);S.docs[i]=d}
+  save();draft=null;openId=d.id;show('view');toast(t('saved'));
+}
+
+function rView(){
+  const d=byId(openId);if(!d){show('home');return}
+  const b=S.biz,tt=tot(d),q=d.type==='Q',ml=ML(),id=esc(d.id);
+  $('#paper').innerHTML=`<article class="paper" lang="${ml}">
+    <div class="ph"><div><span class="bn">${esc(b.name||'—')}</span><small>${esc([b.addr,b.phone,b.email].filter(Boolean).join(' · '))}${b.vatNo?'<br>VAT '+esc(b.vatNo):''}</small></div>
+    <div class="dt"><span class="kind">${esc(q?m('kind_quote'):(b.vatNo&&d.vat?'TAX INVOICE':m('kind_inv')))}</span><b>${esc(d.num)}</b></div></div>
+    <div class="meta"><div><small>${esc(m(q?'for_':'bill_to'))}</small><b>${esc(d.client)}</b>${d.phone?'<br>'+esc(d.phone):''}</div><div><small>${esc(m('date'))}</small><b>${esc(nice(d.date,ml))}</b></div><div><small>${esc(m(q?'valid_until':'due_lbl'))}</small><b>${esc(nice(d.due,ml))}</b></div></div>
+    <table class="its"><thead><tr><th>${esc(m('description'))}</th><th class="num">${esc(m('amount'))}</th></tr></thead><tbody>
+    ${d.items.map(i=>`<tr><td>${esc(i.d)}<small>${num(i.q)} × ${money(num(i.p))}</small></td><td class="num">${money(num(i.q)*num(i.p))}</td></tr>`).join('')}</tbody></table>
+    <div class="tt">${d.vat?`<div><span>${esc(m('subtotal'))}</span><span class="num">${money(tt.sub)}</span></div><div><span>${esc(m('vat'))}</span><span class="num">${money(tt.vat)}</span></div>`:''}<div class="g"><span>${esc(m('total'))}</span><span class="num">${money(tt.total)}</span></div>
+    ${(d.payments||[]).map(p=>`<div><span>${esc(m('paid_on',{d:nice(p.date,ml)}))}</span><span class="num">−${money(num(p.amt))}</span></div>`).join('')}
+    ${!q&&paidAmt(d)>0?`<div class="g"><span>${esc(m('balance'))}</span><span class="num">${money(bal(d))}</span></div>`:''}
+    ${depAmt(d)&&paidAmt(d)===0?`<div class="dp"><span>${esc(m('deposit_n',{p:num(d.dep)}))}</span><span class="num">${money(depAmt(d))}</span></div>`:''}</div>
+    ${!q&&b.acc?`<div class="bank"><b>${esc(m('pay_to'))}</b> ${esc(b.bank)} · ${esc(b.accName)}<br>${esc(m('acc'))} ${esc(b.acc)} · ${esc(m('branch_s'))} ${esc(b.branch)} · ${esc(m('ref'))} <b>${esc(d.num)}</b></div>`:''}
+    ${d.notes?`<p class="terms">${esc(d.notes)}</p>`:''}${b.terms?`<p class="terms">${esc(b.terms)}</p>`:''}
+    ${d.status==='paid'?`<div class="stamp">${esc(m('stamp_paid'))}</div>`:''}</article>
+    <div class="row" style="justify-content:space-between;align-items:center"><span class="note">${d.from?esc(t('made_from',{n:d.from})):''}</span>${chip(d)}</div>`;
+  let a=(d.pnotes?`<div class="pnote"><b><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>${esc(t('pn_h'))}</b>${esc(d.pnotes)}</div>`:'')+`<a class="btn wa" href="${esc(wa(d.phone,message(d)))}" target="_blank" rel="noopener" data-act="sent" data-id="${id}">${esc(t(d.status==='draft'?'send_wa':'resend_wa'))}</a><button data-act="pdf" data-id="${id}"><svg viewBox="0 0 24 24" aria-hidden="true" class="ico"><path d="M6 3h9l4 4v14H6z"/><path d="M14 3v5h5M9 14h6M12 11v6"/></svg>${esc(t('pdf_btn'))}</button>`;loadPdf().catch(()=>{});
+  if(q&&d.status!=='accepted')a+=`<button class="main" data-act="accept" data-id="${id}" style="white-space:normal">${esc(t('yes_make_inv'))}</button>`;
+  if(!q&&d.status!=='paid'){
+    const showDep=paidAmt(d)===0&&depAmt(d)&&depAmt(d)<tt.total,sug=showDep?depAmt(d):bal(d);
+    a+=`<div class="card" style="padding:14px"><b>${esc(t('rec_pay'))}</b><span class="note" style="display:block">${paidAmt(d)>0?esc(t('paid_owed',{a:money(paidAmt(d)),b:money(bal(d))})):esc(t('nothing_paid'))}</span>
+      <div class="grid2"><div><label for="payAmt">${esc(t('amount_r'))}</label><input id="payAmt" inputmode="decimal" value="${esc(String(sug))}"></div><div><label for="payDate">${esc(t('date'))}</label><input id="payDate" type="date" value="${esc(today())}"></div></div>
+      <div class="row" style="margin-top:8px">${showDep?`<button class="quiet" data-act="setpay" data-v="${esc(String(depAmt(d)))}" style="flex:1;white-space:normal">${esc(t('deposit_btn',{a:money(depAmt(d))}))}</button>`:''}<button class="quiet" data-act="setpay" data-v="${esc(String(bal(d)))}" style="flex:1;white-space:normal">${esc(t('full_bal',{a:money(bal(d))}))}</button></div>
+      <p class="err" id="payErr" role="alert"></p>
+      <button class="main" data-act="pay" data-id="${id}" style="width:100%">${esc(t('record'))}</button>
+      <button data-act="pop" data-id="${id}" style="width:100%;margin-top:8px;white-space:normal">${esc(t('check_pop'))}</button></div>`;
+    if(d.status==='sent')a+=`<a class="btn" href="${esc(wa(d.phone,reminder(d)))}" target="_blank" rel="noopener" data-act="reminded" data-id="${id}">${esc(t('send_rem'))}</a>`;
+  }
+  if(!q&&(d.payments||[]).length)a+=`<div class="card" style="padding:14px"><b>${esc(t('payments_rcv'))}</b>${d.payments.map((p,n)=>`<div class="mi" style="padding:6px 0;margin:0"><span>${esc(nice(p.date))}${p.via?' · '+esc(p.via):''}${p.ref?`<br><span class="part">${esc(t('ref'))}: ${esc(p.ref)}</span>`:''}</span><b class="num">${esc(money(num(p.amt)))}</b><button class="x" data-act="rmpay" data-id="${id}" data-n="${n}" aria-label="×">×</button></div>`).join('')}</div>`;
+  a+=`<div class="two"><button data-act="edit" data-id="${id}">${esc(t('edit'))}</button><button data-act="dup" data-id="${id}">${esc(t('copy_new'))}</button></div>`;
+  a+=`<button class="danger" data-act="del" data-id="${id}">${esc(t('delete'))}</button>`;
+  a+=`<details class="msg"><summary>${esc(t('see_msg'))}</summary><pre>${esc(message(d))}</pre><button class="quiet" data-act="copy" data-id="${id}" style="margin-top:8px;width:100%">${esc(t('copy_msg'))}</button></details>`;
+  $('#vActs').innerHTML=a;
+}
+
+function rMy(){
+  $('#customBox').hidden=S.biz.trade!=='Other';
+  const my=S.myItems||[],pr=S.prices||{};
+  $('#myList').innerHTML=my.length?my.map((k,n)=>`<div class="card mi"><span>${esc(k)}</span><b class="num">${pr[k]!=null&&pr[k]!==''?esc(money(num(pr[k]))):''}</b><button class="x" data-act="rmitm" data-n="${n}" aria-label="×">×</button></div>`).join(''):`<p class="note">${esc(t('no_own'))}</p>`;
+}
+function rSettings(){
+  $('#s-lang').innerHTML=Object.keys(LANGS).map(k=>`<option value="${k}">${LANGS[k]}</option>`).join('');$('#s-lang').value=L();
+  $('#s-mlang').innerHTML=`<option value="">${esc(t('same_app'))}</option>`+Object.keys(LANGS).map(k=>`<option value="${k}">${LANGS[k]}</option>`).join('');$('#s-mlang').value=T[S.mlang]?S.mlang:'';
+  $('#bankList').innerHTML=Object.keys(BANKS).filter(k=>BANKS[k]).map(k=>`<option value="${esc(k)}">`).join('');$('#backupOut').hidden=true;
+  $('#b-trade').innerHTML=`<option value="">${esc(t('choose_trade'))}</option>`+Object.keys(TRADES).filter(k=>k!=='Other').map(k=>`<option>${esc(k)}</option>`).join('')+`<option value="Other">${esc(t('not_listed_opt'))}</option>`;
+  document.querySelectorAll('[data-b]').forEach(e=>e.value=S.biz[e.dataset.b]||(e.tagName==='SELECT'&&e.classList.contains('depsel')?'0':''));
+  rMy();
+}
+
+/* ---------- setup ---------- */
+let wStep=0,wTrade='';
+function rSetup(){
+  document.querySelectorAll('#v-setup [data-step]').forEach(s=>s.hidden=+s.dataset.step!==wStep);
+  if(wStep===1){$('#w-name').value=S.biz.name||'';$('#w-phone').value=S.biz.phone||''}
+  if(wStep===2){wTrade=wTrade||S.biz.trade||'';$('#w-trades').innerHTML=Object.keys(TRADES).map(k=>`<button data-act="wtrade" data-v="${esc(k)}" aria-pressed="${k===wTrade}">${esc(k==='Other'?t('not_listed'):k)}</button>`).join('');$('#w-otherBox').hidden=wTrade!=='Other';$('#w-other').value=S.biz.customTrade||''}
+  if(wStep===3){const s=$('#w-bank');s.innerHTML=`<option value="">${esc(t('choose_bank'))}</option>`+Object.keys(BANKS).map(k=>`<option value="${esc(k)}">${esc(k==='Other bank'?t('other_bank'):k)}</option>`).join('');s.value=S.biz.bank in BANKS?S.biz.bank:'';$('#w-accName').value=S.biz.accName||S.biz.name||'';$('#w-acc').value=S.biz.acc||'';wBank()}
+}
+function wBank(){const b=$('#w-bank').value,c=BANKS[b];$('#w-branchNote').textContent=c?t('branch_auto',{c}):'';$('#w-branchBox').hidden=b!=='Other bank';if(b==='Other bank')$('#w-branch').value=S.biz.branch||''}
+$('#w-bank').addEventListener('change',wBank);
+const enc=o=>'SHARP1:'+btoa(unescape(encodeURIComponent(JSON.stringify(o))));
+const dec=s=>JSON.parse(decodeURIComponent(escape(atob(String(s).trim().replace(/^SHARP1:/,'').replace(/\s+/g,'')))));
+
+/* ---------- REPORT ---------- */
+let per='month';
+const PERS=['week','lweek','month','lmonth','year'];
+function range(p){
+  const d=new Date(),td=today(),dow=(d.getDay()+6)%7,ws=addDays(td,-dow),y=d.getFullYear(),mo=d.getMonth();
+  const last=(yy,mm)=>ymd(new Date(yy,mm+1,0));
+  if(p==='week')return[ws,addDays(ws,6)];
+  if(p==='lweek')return[addDays(ws,-7),addDays(ws,-1)];
+  if(p==='month')return[ymd(new Date(y,mo,1)),last(y,mo)];
+  if(p==='lmonth')return[ymd(new Date(y,mo-1,1)),last(y,mo-1)];
+  return[y+'-01-01',y+'-12-31'];
+}
+function repData(){
+  const[a,b]=range(per),inR=s=>s>=a&&s<=b;
+  const invs=S.docs.filter(d=>d.type==='I'&&d.status!=='draft'&&inR(d.date));
+  const qs=S.docs.filter(d=>d.type==='Q'&&d.status!=='draft'&&inR(d.date));
+  const pays=S.docs.filter(d=>d.type==='I').flatMap(d=>(d.payments||[]).filter(p=>inR(p.date)).map(p=>({p,d}))).sort((x,y)=>x.p.date<y.p.date?1:-1);
+  const owed=S.docs.filter(d=>d.type==='I'&&d.status!=='paid').sort((x,y)=>parse(x.due)-parse(y.due));
+  const td=today();
+  return{a,b,invoiced:invs.reduce((s,d)=>s+tot(d).total,0),jobs:invs.length,quotes:qs.length,acc:qs.filter(d=>d.status==='accepted').length,
+    received:pays.reduce((s,x)=>s+num(x.p.amt),0),pays,owed,owedTotal:owed.reduce((s,d)=>s+bal(d),0),overdue:owed.filter(d=>d.status==='sent'&&daysBetween(d.due,td)>0).reduce((s,d)=>s+bal(d),0)};
+}
+function repText(R){
+  let s=`*${t('r_title',{biz:S.biz.name||'EasyPaid',p:t('p_'+per)})}*\n${t('r_range',{a:nice(R.a),b:nice(R.b)})}\n\n${t('r_invoiced')}: ${money(R.invoiced)}\n${t('r_received')}: ${money(R.received)}\n${t('r_jobs')}: ${R.jobs}\n${t('r_quotes')}: ${R.quotes} (${t('r_accepted',{n:R.acc})})\n\n*${t('r_owed_h')}*\n`;
+  s+=R.owed.length?R.owed.map(d=>`• ${d.client}, ${d.num}: ${money(bal(d))} (${status(d)[0]})`).join('\n'):t('r_none_owed');
+  s+=`\n\n*${t('r_total_owed',{a:money(R.owedTotal)})}*`;if(R.overdue)s+=`\n${t('r_overdue',{a:money(R.overdue)})}`;
+  return s;
+}
+function rReport(){
+  $('#repPer').innerHTML=PERS.map(p=>`<button data-act="per" data-p="${p}" aria-pressed="${p===per}">${esc(t('p_'+p))}</button>`).join('');
+  const R=repData();
+  $('#repRange').textContent=t('r_range',{a:nice(R.a),b:nice(R.b)});
+  $('#repStats').innerHTML=`<div class="card rstat hl"><span>${esc(t('r_received'))}</span><b>${money(R.received)}</b></div>
+    <div class="card rstat"><span>${esc(t('r_invoiced'))}</span><b>${money(R.invoiced)}</b></div>
+    <div class="card rstat"><span>${esc(t('r_jobs'))}</span><b>${R.jobs}</b></div>
+    <div class="card rstat"><span>${esc(t('r_quotes'))}</span><b>${R.quotes}</b><small>${esc(t('r_accepted',{n:R.acc}))}</small></div>`;
+  $('#repOwed').innerHTML=R.owed.length?R.owed.map(d=>`<button class="doc" data-act="open" data-id="${esc(d.id)}"><span class="l1"><b>${esc(d.client)}</b><b class="num">${money(bal(d))}</b></span><span class="l2"><span>${esc(d.num)} · ${esc(t('due',{d:nice(d.due)}))}</span>${chip(d)}</span></button>`).join('')+`<div class="rsum"><span>${esc(t('r_total_owed',{a:money(R.owedTotal)}))}</span>${R.overdue?`<span class="c-late">${esc(t('r_overdue',{a:money(R.overdue)}))}</span>`:''}</div>`:`<div class="empty">${esc(t('r_none_owed'))}</div>`;
+  $('#repPaid').innerHTML=R.pays.length?R.pays.map(x=>`<div class="card rrow"><span><span class="who">${esc(x.d.client)}</span><br><span class="part">${esc(nice(x.p.date))} · ${esc(x.d.num)}</span></span><b class="num">${money(num(x.p.amt))}</b></div>`).join(''):`<div class="empty">${esc(t('r_none_paid'))}</div>`;
+  $('#repWa').href='https://wa.me/?text='+encodeURIComponent(repText(R));
+  loadPdf().catch(()=>{});
+}
+
+/* ---------- PDF ---------- */
+const PDFLIB='https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js';
+let pdfP=null;
+function loadPdf(){if(window.jspdf)return Promise.resolve();if(!pdfP)pdfP=new Promise((res,rej)=>{const s=document.createElement('script');s.src=PDFLIB;s.onload=()=>res();s.onerror=()=>{pdfP=null;rej(new Error('load'))};document.head.appendChild(s)});return pdfP}
+const clean=s=>String(s??'').replace(/−/g,'-').replace(/→/g,'->').replace(/[^\x00-\xFF‘’“”–—…•]/g,'');
+function pdfBase(){
+  const doc=new window.jspdf.jsPDF({unit:'mm',format:'a4'}),P={doc,W:210,M:16,R:194,y:0};
+  P.font=(st,sz,c)=>{doc.setFont('helvetica',st);doc.setFontSize(sz);doc.setTextColor(...(c||[20,20,20]))};
+  P.need=h=>{if(P.y+h>280){doc.addPage();P.y=20}};
+  P.top=(name,contact,kind,numTxt)=>{
+    doc.setFillColor(46,196,160);doc.rect(0,0,210,5,'F');
+    P.font('bold',17,[11,61,46]);const nm=doc.splitTextToSize(clean(name),110);doc.text(nm,P.M,20);
+    let yy=20+nm.length*7;
+    if(contact){P.font('normal',9,[90,90,90]);const cl=doc.splitTextToSize(clean(contact),110);doc.text(cl,P.M,yy-1);yy+=cl.length*4}
+    P.font('bold',11,[11,122,96]);doc.text(clean(kind),P.R,18,{align:'right'});
+    if(numTxt){P.font('bold',15);doc.text(clean(numTxt),P.R,26,{align:'right'})}
+    P.y=Math.max(yy,32)+2;doc.setDrawColor(11,61,46);doc.setLineWidth(0.6);doc.line(P.M,P.y,P.R,P.y);P.y+=9;
+  };
+  P.foot=(txt)=>{const n=doc.getNumberOfPages();for(let k=1;k<=n;k++){doc.setPage(k);P.font('normal',8,[140,140,140]);doc.text(clean(txt)+(n>1?'   '+k+'/'+n:''),105,290,{align:'center'})}};
+  P.th=(cols)=>{P.need(12);doc.setFillColor(236,246,241);doc.rect(P.M,P.y-5,P.R-P.M,8,'F');P.font('bold',9,[60,60,60]);cols.forEach(c=>doc.text(clean(c.t),c.x,P.y,{align:c.a||'left'}));P.y+=7};
+  P.rule=()=>{doc.setDrawColor(215,215,215);doc.setLineWidth(0.2);doc.line(P.M,P.y-3.5,P.R,P.y-3.5)};
+  return P;
+}
+function docPdf(d){
+  const P=pdfBase(),doc=P.doc,b=S.biz,tt=tot(d),q=d.type==='Q',ml=ML(),M=P.M,R=P.R;
+  P.top(b.name||'',[b.addr,b.phone,b.email].filter(Boolean).join('  ·  ')+(b.vatNo?'  ·  VAT '+b.vatNo:''),q?m('kind_quote'):(b.vatNo&&d.vat?'TAX INVOICE':m('kind_inv')),d.num);
+  const meta=(lab,val,x)=>{P.font('normal',9,[110,110,110]);doc.text(clean(lab),x,P.y);P.font('bold',11);doc.text(doc.splitTextToSize(clean(val),x===M?85:42),x,P.y+5.5)};
+  meta(m(q?'for_':'bill_to'),d.client,M);meta(m('date'),nice(d.date,ml),110);meta(m(q?'valid_until':'due_lbl'),nice(d.due,ml),152);
+  if(d.phone){P.font('normal',10);doc.text(clean(d.phone),M,P.y+11)}
+  P.y+=22;
+  P.th([{t:m('description'),x:M+2},{t:m('qty'),x:122,a:'right'},{t:m('price_each'),x:157,a:'right'},{t:m('amount'),x:R-2,a:'right'}]);
+  d.items.forEach(i=>{const ln=doc.splitTextToSize(clean(i.d),88),h=ln.length*5+3;P.need(h);P.font('normal',10.5);doc.text(ln,M+2,P.y);doc.text(String(num(i.q)),122,P.y,{align:'right'});doc.text(clean(money(num(i.p))),157,P.y,{align:'right'});doc.text(clean(money(num(i.q)*num(i.p))),R-2,P.y,{align:'right'});P.y+=h;P.rule()});
+  P.y+=3;
+  const row=(lab,val,bold,col)=>{P.need(8);P.font(bold?'bold':'normal',bold?13:10.5,col);doc.text(clean(lab),128,P.y);doc.text(clean(val),R-2,P.y,{align:'right'});P.y+=bold?8:6};
+  if(d.vat){row(m('subtotal'),money(tt.sub));row(m('vat'),money(tt.vat))}
+  doc.setDrawColor(11,61,46);doc.setLineWidth(0.5);doc.line(126,P.y-4,R,P.y-4);P.y+=2;
+  row(m('total'),money(tt.total),true);
+  (d.payments||[]).forEach(p=>row(m('paid_on',{d:nice(p.date,ml)}),'-'+money(num(p.amt))));
+  if(!q&&paidAmt(d)>0)row(m('balance'),money(bal(d)),true);
+  if(depAmt(d)&&paidAmt(d)===0)row(m('deposit_n',{p:num(d.dep)}),money(depAmt(d)),false,[11,122,96]);
+  if(!q&&b.acc){P.y+=4;P.need(26);doc.setFillColor(236,246,241);doc.roundedRect(M,P.y-5,R-M,24,2,2,'F');P.font('bold',10.5);doc.text(clean(m('m_bank_h').replace(/\*/g,'')),M+4,P.y+1);P.font('normal',10);
+    doc.text(clean(`${m('m_bank')}: ${b.bank}    ${m('m_holder')}: ${b.accName}`),M+4,P.y+7);doc.text(clean(`${m('m_accno')}: ${b.acc}    ${m('m_branch')}: ${b.branch}    ${m('m_ref')}: ${d.num}`),M+4,P.y+13);P.y+=26}
+  [d.notes,b.terms].filter(Boolean).forEach(x=>{const ln=doc.splitTextToSize(clean(x),R-M);P.need(ln.length*5+4);P.font('normal',10,[80,80,80]);doc.text(ln,M,P.y+2);P.y+=ln.length*5+4});
+  if(d.status==='paid'){doc.setPage(1);P.font('bold',30,[11,122,80]);doc.text(clean(m('stamp_paid')),150,70,{angle:14})}
+  P.foot(m('made_with'));
+  return doc.output('blob');
+}
+function repPdf(R0){
+  const P=pdfBase(),doc=P.doc,M=P.M,R=P.R;
+  P.top(S.biz.name||'EasyPaid',t('r_range',{a:nice(R0.a),b:nice(R0.b)}),t('rep_h').toUpperCase(),t('p_'+per));
+  const box=(lab,val,x,hl)=>{if(hl){doc.setFillColor(11,61,46)}else{doc.setFillColor(243,245,242)}doc.roundedRect(x,P.y-5,41,20,2,2,'F');P.font('normal',8.5,hl?[207,233,223]:[100,100,100]);doc.text(doc.splitTextToSize(clean(lab),37),x+3,P.y);P.font('bold',12,hl?[46,196,160]:[20,20,20]);doc.text(clean(val),x+3,P.y+10)};
+  box(t('r_received'),money(R0.received),M,true);box(t('r_invoiced'),money(R0.invoiced),M+44.5);box(t('r_jobs'),String(R0.jobs),M+89);box(t('r_quotes'),R0.quotes+' ('+t('r_accepted',{n:R0.acc})+')',M+133.5);
+  P.y+=26;
+  P.font('bold',13,[11,61,46]);doc.text(clean(t('r_owed_h')),M,P.y);P.y+=8;
+  if(R0.owed.length){
+    P.th([{t:t('client_h'),x:M+2},{t:t('inv_h'),x:84},{t:t('due_lbl'),x:108},{t:t('status_h'),x:136},{t:t('balance'),x:R-2,a:'right'}]);
+    R0.owed.forEach(d=>{const st=doc.splitTextToSize(clean(status(d)[0]),36),cl=doc.splitTextToSize(clean(d.client),64),h=Math.max(st.length,cl.length)*4.6+3;P.need(h);P.font('normal',10);doc.text(cl,M+2,P.y);doc.text(clean(d.num),84,P.y);doc.text(clean(nice(d.due)),108,P.y);
+      const late=status(d)[1]==='c-late';P.font('normal',9.5,late?[192,38,45]:[60,60,60]);doc.text(st,136,P.y);P.font('bold',10.5);doc.text(clean(money(bal(d))),R-2,P.y,{align:'right'});P.y+=h;P.rule()});
+    P.y+=2;P.font('bold',11);doc.text(clean(t('r_total_owed',{a:money(R0.owedTotal)})),R-2,P.y,{align:'right'});P.y+=6;
+    if(R0.overdue){P.font('bold',10,[192,38,45]);doc.text(clean(t('r_overdue',{a:money(R0.overdue)})),R-2,P.y,{align:'right'});P.y+=6}
+  }else{P.font('normal',10.5,[90,90,90]);doc.text(clean(t('r_none_owed')),M,P.y);P.y+=8}
+  P.y+=8;P.need(20);P.font('bold',13,[11,61,46]);doc.text(clean(t('r_paid_h')),M,P.y);P.y+=8;
+  if(R0.pays.length){
+    P.th([{t:t('date'),x:M+2},{t:t('client_h'),x:52},{t:t('inv_h'),x:128},{t:t('amount'),x:R-2,a:'right'}]);
+    R0.pays.forEach(x=>{const cl=doc.splitTextToSize(clean(x.d.client),72),h=cl.length*4.6+3;P.need(h);P.font('normal',10);doc.text(clean(nice(x.p.date)),M+2,P.y);doc.text(cl,52,P.y);doc.text(clean(x.d.num),128,P.y);P.font('bold',10.5);doc.text(clean(money(num(x.p.amt))),R-2,P.y,{align:'right'});P.y+=h;P.rule()});
+    P.y+=2;P.font('bold',11);doc.text(clean(t('r_received')+': '+money(R0.received)),R-2,P.y,{align:'right'});
+  }else{P.font('normal',10.5,[90,90,90]);doc.text(clean(t('r_none_paid')),M,P.y)}
+  P.foot(t('made_with'));
+  return doc.output('blob');
+}
+async function sharePdf(kind,id){
+  if(window.claude&&typeof claude.use==='function'){toast(t('pdf_here'));return}
+  if(!window.jspdf){toast(t('pdf_making'));try{await loadPdf()}catch(e){toast(t('pdf_fail'));return}}
+  let blob,name,title;
+  try{
+    if(kind==='doc'){const d=byId(id);blob=docPdf(d);title=d.num+' '+d.client;}
+    else{const R0=repData();blob=repPdf(R0);title=(S.biz.name||'EasyPaid')+' '+t('rep_h')+' '+R0.a+' '+R0.b}
+  }catch(e){toast(t('pdf_fail'));return}
+  name=title.replace(/[^A-Za-z0-9 _.-]/g,'').replace(/\s+/g,' ').trim()+'.pdf';
+  const file=new File([blob],name,{type:'application/pdf'});
+  try{if(navigator.canShare&&navigator.canShare({files:[file]})){await navigator.share({files:[file],title:name});return}}catch(e){if(e&&e.name==='AbortError')return}
+  const u=URL.createObjectURL(blob),a=document.createElement('a');a.href=u;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),8000);toast(t('pdf_saved'));
+}
+
+/* ---------- POP ---------- */
+let popFor=null,sampleFn=null;
+if(window.claude&&typeof claude.use==='function')claude.use('sample').then(async s=>{if(!s)return;try{const l=await s.limits();if(l&&l.images)sampleFn=s}catch(e){}}).catch(()=>{});
+const openInv=()=>S.docs.filter(d=>d.type==='I'&&d.status!=='paid');
+function rPop(){
+  const sel=$('#popInv'),cv=sel.value;
+  sel.innerHTML=`<option value="">${esc(t('choose_inv'))}</option>`+openInv().map(d=>`<option value="${esc(d.id)}">${esc(d.num)} · ${esc(d.client)} · ${esc(t('owed_s',{a:money(bal(d))}))}</option>`).join('');
+  sel.value=popFor||cv||'';popMatchMsg();
+}
+function resetPop(){$('#popFile').value='';$('#popImg').innerHTML='';$('#popStatus').textContent='';$('#popForm').hidden=true;$('#popAmt').value='';$('#popRef').value='';$('#popDate').value=today();$('#popMatch').innerHTML='';$('#popErr').textContent=''}
+function findMatch(amt,ref){
+  const open=openInv(),R=String(ref||'').toUpperCase().replace(/[^A-Z0-9]/g,'');
+  let x=R&&open.find(d=>R.includes(d.num.toUpperCase().replace(/[^A-Z0-9]/g,'')));
+  if(x)return{m:x,how:'by_ref'};
+  if(R&&/INV/.test(R)){const n=(R.match(/INV0*(\d+)/)||[])[1];x=n&&open.find(d=>+d.num.replace(/\D/g,'')===+n);if(x)return{m:x,how:'by_ref'}}
+  if(amt){const c=open.filter(d=>Math.abs(bal(d)-amt)<0.01||Math.abs(depAmt(d)-amt)<0.01);if(c.length===1)return{m:c[0],how:'by_amt'}}
+  return{m:null,how:''};
+}
+function popMatchMsg(){
+  const d=byId($('#popInv').value),amt=num($('#popAmt').value),box=$('#popMatch');
+  if(!d){box.innerHTML=$('#popForm').hidden?'':`<div class="match warn"><b>${esc(t('no_match_h'))}</b><span class="note">${esc(t('no_match_p'))}</span></div>`;return}
+  const b=bal(d);let msg='',cls='ok';
+  if(amt&&Math.abs(amt-b)<0.01)msg=t('m_full');
+  else if(amt&&paidAmt(d)===0&&Math.abs(amt-depAmt(d))<0.01)msg=t('m_dep',{p:num(d.dep),a:money(r2(b-amt))});
+  else if(amt&&amt<b)msg=t('m_part',{a:money(r2(b-amt))});
+  else if(amt>b){msg=t('m_over',{a:money(r2(amt-b)),b:money(b)});cls='warn'}
+  if((d.payments||[]).some(p=>Math.abs(num(p.amt)-amt)<0.01&&p.date===$('#popDate').value)){msg+=t('m_dup');cls='warn'}
+  const how=popFor===d.id&&box.dataset.how?' · '+t('matched_by',{h:t(box.dataset.how)}):'';
+  box.innerHTML=`<div class="match ${cls}"><b>${esc(d.num)} · ${esc(d.client)}${esc(how)}</b><span class="note">${esc(msg)}</span></div>`;
+}
+async function shrink(file){
+  try{const bmp=await createImageBitmap(file);const k=Math.min(1,1400/Math.max(bmp.width,bmp.height));const c=document.createElement('canvas');c.width=Math.round(bmp.width*k);c.height=Math.round(bmp.height*k);c.getContext('2d').drawImage(bmp,0,0,c.width,c.height);return await new Promise(res=>c.toBlob(b=>res(b||file),'image/jpeg',0.85))}catch(e){return file}
+}
+async function readPop(file){
+  if(!file)return;
+  const url=URL.createObjectURL(file);$('#popImg').innerHTML=`<img alt="POP" src="${esc(url)}">`;
+  $('#popForm').hidden=false;$('#popDate').value=today();$('#popErr').textContent='';
+  if(!sampleFn){$('#popStatus').textContent=t('pop_type');rPop();return}
+  $('#popStatus').innerHTML=`<span class="spin"></span>${esc(t('pop_reading'))}`;
+  try{
+    const img=await shrink(file);
+    const prompt='You read South African bank proof-of-payment (POP) screenshots. Reply with JSON only, no other text: {"isPop":true|false,"amount":number or null (the rand amount paid, digits only, use a dot for cents),"reference":string or null (the beneficiary or recipient reference),"date":"YYYY-MM-DD" or null (payment date),"payer":string or null,"bank":string or null}. Use null for anything you cannot read clearly.';
+    let v;try{v=await sampleFn.json(prompt,{images:[img],modelTier:'quick'})}catch(e){const r=await sampleFn(prompt,{images:[img],modelTier:'quick'});v=JSON.parse((r.text.match(/\{[\s\S]*\}/)||['{}'])[0])}
+    v=v||{};
+    if(v.isPop===false){$('#popStatus').textContent=t('pop_notpop');rPop();return}
+    if(v.amount!=null)$('#popAmt').value=String(v.amount);
+    if(v.reference)$('#popRef').value=String(v.reference);
+    if(v.date&&/^\d{4}-\d{2}-\d{2}$/.test(String(v.date)))$('#popDate').value=String(v.date);
+    const f=findMatch(num($('#popAmt').value),$('#popRef').value);
+    if(f.m&&!popFor){popFor=f.m.id;$('#popMatch').dataset.how=f.how}
+    $('#popStatus').textContent=t('pop_read',{a:v.amount!=null?money(num(v.amount)):t('pop_noamt'),from:v.payer?t('pop_from',{p:String(v.payer)}):''});
+  }catch(e){$('#popStatus').textContent=e&&e.code==='rate_limited'?t('pop_rate'):t('pop_fail')}
+  finally{rPop()}
+}
+$('#popFile').addEventListener('change',e=>{readPop(e.target.files&&e.target.files[0])});
+['popAmt','popRef','popDate'].forEach(i=>$('#'+i).addEventListener('input',()=>{if(i!=='popDate'&&!$('#popInv').value){const f=findMatch(num($('#popAmt').value),$('#popRef').value);if(f.m){popFor=f.m.id;$('#popMatch').dataset.how=f.how;rPop();return}}popMatchMsg()}));
+$('#popInv').addEventListener('change',()=>{popFor=$('#popInv').value||null;$('#popMatch').dataset.how='';popMatchMsg()});
+
+function armed(btn,label){if(btn.dataset.armed)return true;btn.dataset.armed='1';const old=btn.textContent;btn.textContent=label;setTimeout(()=>{btn.textContent=old;delete btn.dataset.armed},3500);return false}
+
+document.addEventListener('click',e=>{
+  const el=e.target.closest('[data-act]');if(!el)return;
+  const a=el.dataset.act,d=el.dataset.id?byId(el.dataset.id):null;
+  switch(a){
+    case'lang':S.lang=el.dataset.l;save();render();break;
+    case'nav':if(el.dataset.v==='home')hist=[];go(el.dataset.v);break;
+    case'new':draft=newDraft(el.dataset.t||'Q');go('edit');break;
+    case'open':hist.push({v:cur,id:openId});openId=el.dataset.id;show('view');break;
+    case'back':back();break;
+    case'filter':filter=el.dataset.f;rDocs();break;
+    case'settype':if(draft&&!draft.id){draft.type=el.dataset.t;draft.due=addDays(draft.date,draft.type==='Q'?30:7);rEdit()}break;
+    case'quick':{const q=quickList[+el.dataset.n],pr=(S.prices||{})[q];const it={d:q,q:'1',p:pr!=null?String(pr):''};const l=draft.items[draft.items.length-1];if(draft.items.length===1&&!l.d&&!num(l.p))draft.items[0]=it;else draft.items.push(it);rItems();toast(t('added',{x:q}));if(!it.p){const f=document.querySelector(`[data-i2="${draft.items.length-1}"][data-k="p"]`);if(f)f.focus()}break}
+    case'additem':draft.items.push({d:'',q:'1',p:''});rItems();document.querySelector(`[data-i2="${draft.items.length-1}"][data-k="d"]`).focus();break;
+    case'delitem':draft.items.splice(+el.dataset.n,1);if(!draft.items.length)draft.items.push({d:'',q:'1',p:''});rItems();break;
+    case'cancel':back();break;
+    case'save':saveDraft();break;
+    case'edit':draft=JSON.parse(JSON.stringify(d));draft.items.forEach(i=>{i.q=String(i.q);i.p=String(i.p)});go('edit');break;
+    case'dup':{const c=JSON.parse(JSON.stringify(d));const n=newDraft(d.type);Object.assign(n,{client:c.client,phone:c.phone,vat:c.vat,notes:c.notes,pnotes:c.pnotes||'',dep:String(num(c.dep)),items:c.items.map(i=>({d:i.d,q:String(i.q),p:String(i.p)}))});draft=n;go('edit');break}
+    case'sent':if(d&&d.status==='draft'){d.status='sent';save();setTimeout(render,300)}if(d&&!d.phone)toast(t('no_number'));break;
+    case'reminded':d.lastReminded=today();save();toast(t('rem_opened'));break;
+    case'paid':{const b=bal(d);if(b>0)addPay(d,b,today(),'','');render();toast(t('marked_paid',{a:money(b),n:d.num}));break}
+    case'setpay':$('#payAmt').value=el.dataset.v;break;
+    case'pay':{const amt=num($('#payAmt').value);if(!(amt>0)){$('#payErr').textContent=t('err_amt');break}addPay(d,amt,$('#payDate').value||today(),'','');render();toast(d.status==='paid'?t('recorded_full',{n:d.num}):t('recorded_part',{a:money(amt),b:money(bal(d))}));break}
+    case'rmpay':if(armed(el,'?')){d.payments.splice(+el.dataset.n,1);syncStatus(d);save();render();toast(t('pay_removed'))}break;
+    case'accept':{const inv=JSON.parse(JSON.stringify(d));Object.assign(inv,{payments:[],id:uid(),type:'I',num:'INV-'+p4(S.seq.I++),date:today(),due:addDays(today(),7),status:'draft',from:d.num});d.status='accepted';S.docs.unshift(inv);save();hist.push({v:cur,id:openId});openId=inv.id;show('view');toast(t('inv_created',{n:inv.num}));break}
+    case'del':if(armed(el,t('tap_del'))){S.docs=S.docs.filter(x=>x.id!==d.id);save();back();toast(t('deleted'))}break;
+    case'copy':navigator.clipboard.writeText(message(d)).then(()=>toast(t('msg_copied')),()=>toast(t('hold_copy')));break;
+    case'reset':if(armed(el,t('clear_confirm'))){const biz=S.sample?blank().biz:S.biz,lang=S.lang,mlang=S.mlang;S=blank();S.biz=biz;S.lang=lang;S.mlang=mlang;S.setupDone=true;save();toast(t('cleared'));hist=[];show(S.biz.name?'home':'settings')}break;
+    case'additm':{const dE=$('#mi-d'),pE=$('#mi-p'),x=dE.value.trim();if(!x){$('#miErr').textContent=t('err_job');dE.focus();break}
+      $('#miErr').textContent='';S.myItems=S.myItems||[];if(!S.myItems.includes(x))S.myItems.push(x);S.prices=S.prices||{};if(pE.value.trim())S.prices[x]=num(pE.value);save();dE.value='';pE.value='';rMy();toast(t('added',{x}));dE.focus();break}
+    case'rmitm':{const k=S.myItems[+el.dataset.n];S.myItems.splice(+el.dataset.n,1);save();rMy();toast(t('removed',{x:k}));break}
+    case'pop':popFor=el.dataset.id||null;$('#popMatch').dataset.how='';resetPop();go('pop');break;
+    case'poprec':{const inv=byId($('#popInv').value),amt=num($('#popAmt').value);if(!inv){$('#popErr').textContent=t('err_choose_inv');break}if(!(amt>0)){$('#popErr').textContent=t('err_pop_amt');break}
+      addPay(inv,amt,$('#popDate').value||today(),$('#popRef').value.trim(),'POP');toast(inv.status==='paid'?t('recorded_full',{n:inv.num}):t('recorded_part',{a:money(amt),b:money(bal(inv))}));popFor=null;resetPop();openId=inv.id;show('view');break}
+    case'report':go('report');break;
+    case'pdf':sharePdf('doc',el.dataset.id);break;
+    case'reppdf':sharePdf('rep');break;
+    case'per':per=el.dataset.p;rReport();break;
+    case'repcopy':navigator.clipboard.writeText(repText(repData())).then(()=>toast(t('r_copied')),()=>toast(t('hold_copy')));break;
+    case'trysample':S.triedSample=true;save();show('home');break;
+    case'startsetup':{const lang=S.lang;S=blank();S.lang=lang;S.setupDone=false;save();wStep=1;wTrade='';hist=[];show('setup');break}
+    case'step':{const s=+el.dataset.s;
+      if(wStep===0&&S.sample){const lang=S.lang;S=blank();S.lang=lang;save()}
+      if(wStep===1&&s===2){const n=$('#w-name').value.trim();if(!n){$('#w1err').textContent=t('err_name');break}$('#w1err').textContent='';S.biz.name=n;S.biz.phone=$('#w-phone').value.trim();if(!S.biz.accName)S.biz.accName=n;save()}
+      if(wStep===2&&s===3){if(!wTrade){$('#w2err').textContent=t('err_trade');break}if(wTrade==='Other'&&!$('#w-other').value.trim()){$('#w2err').textContent=t('err_trade2');$('#w-other').focus();break}$('#w2err').textContent='';S.biz.trade=wTrade;S.biz.customTrade=wTrade==='Other'?$('#w-other').value.trim():'';save()}
+      wStep=s;rSetup();window.scrollTo(0,0);break}
+    case'wtrade':wTrade=el.dataset.v;document.querySelectorAll('#w-trades button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===wTrade));$('#w-otherBox').hidden=wTrade!=='Other';$('#w2err').textContent='';if(wTrade==='Other')$('#w-other').focus();break;
+    case'finish':if(!el.dataset.skip){const b=$('#w-bank').value;if(b){S.biz.bank=b==='Other bank'?'':b;S.biz.branch=BANKS[b]||$('#w-branch').value.trim()}S.biz.accName=$('#w-accName').value.trim();S.biz.acc=$('#w-acc').value.replace(/\s/g,'')}
+      S.setupDone=true;save();wStep=4;rSetup();window.scrollTo(0,0);break;
+    case'firstquote':hist=[];show('home');draft=newDraft('Q');go('edit');break;
+    case'gohome':hist=[];show('home');break;
+    case'backup':{const code=enc(S),o=$('#backupOut');o.value=code;navigator.clipboard.writeText(code).then(()=>{o.hidden=true;toast(t('backup_copied'))},()=>{o.hidden=false;o.focus();o.select();toast(t('hold_code'))});break}
+    case'restore':{let o;try{o=dec($('#restoreTxt').value)}catch(err){o=null}
+      if(!o||!Array.isArray(o.docs)||!o.biz){$('#restErr').textContent=t('bad_backup');break}
+      $('#restErr').textContent='';if(armed(el,t('restore_confirm',{n:o.docs.length}))){S=o;S.setupDone=true;S.sample=false;save();hist=[];$('#restoreTxt').value='';show('home');toast(t('restored',{n:o.docs.length}))}break}
+  }
+});
+document.addEventListener('input',e=>{
+  const el=e.target;
+  if(el.dataset.f&&draft){draft[el.dataset.f]=el.type==='checkbox'?el.checked:el.value;if(el.dataset.f==='vat'||el.dataset.f==='dep')edTotals()}
+  else if(el.dataset.k&&draft){draft.items[+el.dataset.i2][el.dataset.k]=el.value;edTotals()}
+  else if(el.dataset.b){S.biz[el.dataset.b]=el.value;if(el.dataset.b==='bank'&&BANKS[el.value]){S.biz.branch=BANKS[el.value];$('#b-branch').value=S.biz.branch}save();if(el.dataset.b==='trade'){rMy();if(el.value==='Other')$('#b-customTrade').focus()}$('#bizTop').textContent=S.biz.name||t('tagline')}
+  else if(el.id==='search')rDocs();
+});
+document.addEventListener('change',e=>{
+  const el=e.target;
+  if(el.id==='f-vat'&&draft){draft.vat=el.checked;edTotals()}
+  if(el.id==='s-lang'){S.lang=el.value;save();render()}
+  if(el.id==='s-mlang'){S.mlang=el.value;save()}
+});
+
+if(!S.setupDone&&S.biz.name&&!S.sample){S.setupDone=true;save()}
+show(S.setupDone||S.triedSample?'home':'setup');
+}
+</script>
+</body>
+</html>
